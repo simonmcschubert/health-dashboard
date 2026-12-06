@@ -1,0 +1,128 @@
+// Fetches active interventional drug trials from the ClinicalTrials.gov API (v2).
+// https://clinicaltrials.gov/data-api/api
+import type { Phase, SponsorKind, TrialRef } from '../../contract/types.ts';
+
+const API = 'https://clinicaltrials.gov/api/v2/studies';
+
+export const ACTIVE_STATUSES = ['RECRUITING', 'ACTIVE_NOT_RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION'];
+
+const FIELDS = [
+  'protocolSection.identificationModule.nctId',
+  'protocolSection.identificationModule.briefTitle',
+  'protocolSection.statusModule.overallStatus',
+  'protocolSection.statusModule.startDateStruct',
+  'protocolSection.designModule.phases',
+  'protocolSection.sponsorCollaboratorsModule.leadSponsor',
+  'protocolSection.conditionsModule.conditions',
+  'protocolSection.armsInterventionsModule.interventions',
+  'derivedSection.conditionBrowseModule.meshes',
+];
+
+export function studiesUrl(pageToken?: string): string {
+  const params = new URLSearchParams({
+    format: 'json',
+    pageSize: '1000',
+    fields: FIELDS.join(','),
+    'query.term': 'AREA[StudyType]INTERVENTIONAL',
+    'filter.overallStatus': ACTIVE_STATUSES.join(','),
+    'filter.advanced':
+      'AREA[Phase](EARLY_PHASE1 OR PHASE1 OR PHASE2 OR PHASE3) AND AREA[InterventionType](DRUG OR BIOLOGICAL OR GENETIC)',
+  });
+  if (pageToken) params.set('pageToken', pageToken);
+  return `${API}?${params}`;
+}
+
+export interface Trial extends TrialRef {
+  conditions: string[];
+  meshIds: string[];
+}
+
+const STATUS: Record<string, TrialRef['status']> = {
+  RECRUITING: 'Recruiting',
+  ACTIVE_NOT_RECRUITING: 'Active, not recruiting',
+  NOT_YET_RECRUITING: 'Not yet recruiting',
+  ENROLLING_BY_INVITATION: 'Enrolling by invitation',
+};
+
+const PHASE: Record<string, Phase> = { EARLY_PHASE1: 1, PHASE1: 1, PHASE2: 2, PHASE3: 3 };
+const PHASE_NAME: Record<string, string> = { EARLY_PHASE1: 'Early phase 1', PHASE1: '1', PHASE2: '2', PHASE3: '3' };
+
+export function sponsorKind(sponsorClass: string | undefined): SponsorKind {
+  if (sponsorClass === 'INDUSTRY') return 'industry';
+  if (sponsorClass === 'NIH' || sponsorClass === 'FED' || sponsorClass === 'OTHER_GOV') return 'government';
+  return 'academic';
+}
+
+export function phaseLabel(phases: string[]): string {
+  if (phases.length === 1 && phases[0] === 'EARLY_PHASE1') return 'Early phase 1';
+  const names = phases.map((p) => PHASE_NAME[p]).filter(Boolean);
+  return `Phase ${names.join('/')}`;
+}
+
+type Json = Record<string, any>;
+
+/** Returns null for studies that fall outside the filter (no phase or status we count). */
+export function normalizeStudy(study: Json): Trial | null {
+  const p = study.protocolSection ?? {};
+  const nct: string | undefined = p.identificationModule?.nctId;
+  const status = STATUS[p.statusModule?.overallStatus];
+  const phases: string[] = (p.designModule?.phases ?? []).filter((x: string) => x in PHASE);
+  if (!nct || !status || phases.length === 0) return null;
+
+  const interventions: string[] = [];
+  for (const item of p.armsInterventionsModule?.interventions ?? []) {
+    if (!['DRUG', 'BIOLOGICAL', 'GENETIC'].includes(item?.type)) continue;
+    const name = String(item.name ?? '').trim();
+    if (name && !/placebo/i.test(name) && !interventions.includes(name)) interventions.push(name);
+  }
+
+  return {
+    nct,
+    title: String(p.identificationModule?.briefTitle ?? '').trim(),
+    phase: Math.max(...phases.map((x) => PHASE[x])) as Phase,
+    phaseLabel: phaseLabel(phases),
+    status,
+    sponsor: String(p.sponsorCollaboratorsModule?.leadSponsor?.name ?? 'Unknown sponsor').trim(),
+    sponsorKind: sponsorKind(p.sponsorCollaboratorsModule?.leadSponsor?.class),
+    start: p.statusModule?.startDateStruct?.date ?? null,
+    interventions: interventions.slice(0, 6),
+    conditions: (p.conditionsModule?.conditions ?? []).map((c: string) => String(c).trim()).filter(Boolean),
+    meshIds: (study.derivedSection?.conditionBrowseModule?.meshes ?? [])
+      .map((m: Json) => m?.id)
+      .filter((id: unknown) => typeof id === 'string'),
+  };
+}
+
+export interface FetchedTrials {
+  dataTimestamp: string | null;
+  studies: Json[];
+}
+
+async function getJson(url: string, attempts = 4): Promise<Json> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { accept: 'application/json', 'user-agent': 'health-dashboard (open data pipeline)' },
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return (await response.json()) as Json;
+    } catch (error) {
+      if (attempt >= attempts) throw new Error(`ClinicalTrials.gov request failed: ${(error as Error).message}`);
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+    }
+  }
+}
+
+export async function fetchActiveTrials(log: (message: string) => void = () => {}): Promise<FetchedTrials> {
+  const version = await getJson('https://clinicaltrials.gov/api/v2/version');
+  const studies: Json[] = [];
+  let token: string | undefined;
+  do {
+    const page = await getJson(studiesUrl(token));
+    studies.push(...(page.studies ?? []));
+    token = page.nextPageToken;
+    log(`ClinicalTrials.gov: ${studies.length} studies`);
+  } while (token);
+  return { dataTimestamp: version.dataTimestamp ?? null, studies };
+}

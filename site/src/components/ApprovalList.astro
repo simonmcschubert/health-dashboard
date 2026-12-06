@@ -1,0 +1,51 @@
+---
+import Badge from './Badge.astro';
+import type { Approval } from '../lib/data';
+import { diseaseUrl } from '../lib/disease';
+import { date, substance } from '../lib/format';
+
+interface Props {
+  approvals: Approval[];
+}
+
+const { approvals } = Astro.props;
+---
+
+<ul class="card divide-y">
+  {
+    approvals.map((a) => (
+      <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:gap-6 sm:p-5">
+        <time datetime={a.date} class="w-28 shrink-0 text-sm text-muted-foreground tabular-nums sm:pt-0.5">
+          {date(a.date)}
+        </time>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <a href={a.url} class="font-medium hover:underline hover:underline-offset-4">
+              {a.name}
+            </a>
+            <span class="text-sm text-muted-foreground">{substance(a.substance)}</span>
+          </div>
+          {a.diseases.length > 0 ? (
+            <ul class="mt-2 flex flex-wrap gap-1.5" aria-label="Used for">
+              {a.diseases.slice(0, 6).map((d) => (
+                <li>
+                  <a href={diseaseUrl(d.slug)} class="inline-flex rounded-md border px-2 py-0.5 text-xs hover:bg-muted">
+                    {d.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-1 text-sm text-muted-foreground">{a.areas.join(', ') || 'Therapeutic area not listed'}</p>
+          )}
+          <div class="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+            {a.newSubstance && <Badge variant="soft">New active substance</Badge>}
+            {a.advancedTherapy && <Badge variant="soft">Gene or cell therapy</Badge>}
+            {a.orphan && <Badge title="Medicine for a rare disease">Orphan medicine</Badge>}
+            {a.conditional && <Badge variant="muted">Conditional approval</Badge>}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

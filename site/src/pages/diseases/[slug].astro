@@ -1,0 +1,251 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/Badge.astro';
+import LadderBadge from '../../components/LadderBadge.astro';
+import LadderBar from '../../components/LadderBar.astro';
+import MedicineList from '../../components/MedicineList.astro';
+import PhaseBars from '../../components/PhaseBars.astro';
+import SponsorMix from '../../components/SponsorMix.astro';
+import StatCard from '../../components/StatCard.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import TrialList from '../../components/TrialList.astro';
+import { loadDataset, type Disease } from '../../lib/data';
+import { diseaseUrl, figures, includesSubtypes, statusLine, trialsHint } from '../../lib/disease';
+import { date, figure, num, plural } from '../../lib/format';
+
+export function getStaticPaths() {
+  return loadDataset().diseases.map((disease) => ({ params: { slug: disease.slug }, props: { disease } }));
+}
+
+interface Props {
+  disease: Disease;
+}
+
+const { disease } = Astro.props;
+const { generatedAt, sample } = loadDataset();
+const trials = disease.trials;
+const medicines = disease.medicines ?? [];
+const subtypes = includesSubtypes(disease);
+const f = figures(disease);
+const parent = disease.broader[0];
+const description = disease.curated?.summary ?? `${statusLine(disease)}${disease.definition ? ` ${disease.definition}` : ''}`;
+const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent(disease.name)}`;
+---
+
+<Base title={disease.name} description={description.slice(0, 300)}>
+  <nav aria-label="Breadcrumb" class="pt-8 text-sm text-muted-foreground">
+    <ol class="flex flex-wrap items-center gap-1.5">
+      <li><a href="/diseases/" class="hover:text-foreground">Diseases</a></li>
+      {
+        parent && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li>
+              <a href={diseaseUrl(parent.slug)} class="hover:text-foreground">
+                {parent.name}
+              </a>
+            </li>
+          </>
+        )
+      }
+      <li aria-hidden="true">/</li>
+      <li aria-current="page" class="truncate text-foreground">{disease.name}</li>
+    </ol>
+  </nav>
+
+  <header class="pt-6 pb-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <StatusBadge disease={disease} />
+      {disease.rare && <Badge title="Listed as a rare disease in Mondo">Rare disease</Badge>}
+    </div>
+    <h1 class="mt-4 max-w-4xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{disease.name}</h1>
+    <p class="mt-4 max-w-3xl text-lg text-pretty">{statusLine(disease)}</p>
+    {disease.definition && <p class="mt-2 max-w-3xl text-pretty text-muted-foreground">{disease.definition}</p>}
+    {
+      disease.synonyms.length > 0 && (
+        <p class="mt-3 text-sm text-muted-foreground">Also known as {disease.synonyms.join(', ')}.</p>
+      )
+    }
+  </header>
+
+  {
+    disease.curated && (
+      <section class="card mt-8 p-5 sm:p-6" aria-labelledby="stands-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="stands-heading" class="font-semibold">
+            Where it stands
+          </h2>
+          <LadderBadge level={disease.curated.ladder} />
+        </div>
+        <p class="mt-2 text-pretty">{disease.curated.summary}</p>
+        <div class="mt-5">
+          <LadderBar level={disease.curated.ladder} />
+        </div>
+        <p class="mt-5 text-sm text-muted-foreground">
+          {disease.curated.reason} Source:{' '}
+          {disease.curated.sources.map((s, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={s.url} class="link">
+                {s.label}
+              </a>
+            </>
+          ))}
+          .
+        </p>
+      </section>
+    )
+  }
+
+  <section aria-label="Key figures" class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <StatCard
+      label="Active drug trials"
+      value={figure(f.trials)}
+      hint={trialsHint(disease)}
+    />
+    <StatCard label="In phase 3" value={figure(f.byPhase?.[3] ?? null)} hint="the last step before approval" />
+    <StatCard label="Recruiting now" value={figure(trials?.recruiting ?? null)} hint="open to new participants" />
+    <StatCard label="Medicines approved in the EU" value={figure(f.medicines)} hint="grouped by active substance" />
+  </section>
+
+  {
+    trials && trials.total > 0 && (
+      <div class="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <section class="card p-5 sm:p-6" aria-labelledby="phase-heading">
+          <h2 id="phase-heading" class="font-semibold">
+            Trials by phase
+          </h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Each phase tests more people. Most new medicines need a successful phase 3 before approval.
+          </p>
+          <div class="mt-5">
+            <PhaseBars byPhase={trials.byPhase} />
+          </div>
+        </section>
+        <section class="card p-5 sm:p-6" aria-labelledby="sponsor-heading">
+          <h2 id="sponsor-heading" class="font-semibold">
+            Who runs the trials
+          </h2>
+          <div class="mt-4">
+            <SponsorMix trials={trials} />
+          </div>
+          {trials.sponsors.length > 0 && trials.sponsors[0].count > 1 && (
+            <>
+              <h3 class="mt-6 text-sm font-medium text-muted-foreground">Most active sponsors</h3>
+              <ol class="mt-2 flex flex-col gap-1.5 text-sm">
+                {trials.sponsors.slice(0, 5).map((s) => (
+                  <li class="flex items-baseline gap-3">
+                    <span class="min-w-0 flex-1 truncate">{s.name}</span>
+                    <span class="text-muted-foreground tabular-nums">{plural(s.count, 'trial')}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
+      </div>
+    )
+  }
+
+  {
+    trials && trials.list.length > 0 && (
+      <section class="card mt-4 p-5 sm:p-6" aria-labelledby="trials-heading">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="trials-heading" class="font-semibold">
+              Active trials
+            </h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              {trials.list.length < trials.total
+                ? `The ${num(trials.list.length)} most advanced of ${num(trials.total)}, recruiting first.`
+                : 'Most advanced first, recruiting first.'}
+              {subtypes && ' Includes trials for more specific forms of this disease.'}
+            </p>
+          </div>
+          <a href={ctgovSearch} class="text-sm font-medium text-progress-ink hover:underline">
+            Search ClinicalTrials.gov <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <TrialList trials={trials.list} today={generatedAt} />
+      </section>
+    )
+  }
+
+  {
+    medicines.length > 0 && (
+      <section class="card mt-4 p-5 sm:p-6" aria-labelledby="medicines-heading">
+        <h2 id="medicines-heading" class="font-semibold">
+          Medicines approved in the EU
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Authorised through the European Medicines Agency, newest first. Grouped by active substance; brand names listed
+          below each.
+        </p>
+        <MedicineList medicines={medicines} limit={60} />
+      </section>
+    )
+  }
+
+  {
+    f.status === 'none' && (
+      <section class="card mt-4 p-5 text-sm text-muted-foreground sm:p-6">
+        No active drug trials or EU-approved medicines were found for this disease. That can mean research happens under
+        a broader or differently named condition. Check the related diseases below.
+      </section>
+    )
+  }
+
+  {
+    (disease.broader.length > 0 || disease.narrower.length > 0) && (
+      <section class="mt-10 grid gap-8 sm:grid-cols-2" aria-label="Related diseases">
+        {disease.broader.length > 0 && (
+          <div>
+            <h2 class="text-sm font-medium text-muted-foreground">Part of</h2>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {disease.broader.map((d) => (
+                <li>
+                  <a href={diseaseUrl(d.slug)} class="inline-flex rounded-md border px-2.5 py-1 text-sm hover:bg-muted">
+                    {d.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {disease.narrower.length > 0 && (
+          <div>
+            <h2 class="text-sm font-medium text-muted-foreground">More specific forms</h2>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {disease.narrower.map((d) => (
+                <li>
+                  <a href={diseaseUrl(d.slug)} class="inline-flex rounded-md border px-2.5 py-1 text-sm hover:bg-muted">
+                    {d.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  <section class="mt-10 border-t pt-6 text-sm text-muted-foreground" aria-labelledby="sources-heading">
+    <h2 id="sources-heading" class="font-medium text-foreground">Sources</h2>
+    <ul class="mt-2 flex flex-col gap-1">
+      {
+        disease.sources.map((s) => (
+          <li>
+            <a href={s.url} class="link">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-3">
+      {sample ? 'Sample data.' : `Data as of ${date(generatedAt)}.`} Trial and medicine counts include more specific forms of
+      the disease. <a href="/about/" class="link">How this data is built</a>.
+    </p>
+  </section>
+</Base>

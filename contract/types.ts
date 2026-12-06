@@ -1,0 +1,156 @@
+// The data contract between the pipeline (pipeline/) and the site (site/).
+// The pipeline writes these shapes to data/site/*.json; the site only reads them.
+// contract/validate.ts holds the rules both sides enforce.
+//
+// Null always means "not known". Only sample data (`sample: true`) has unknown
+// figures, and then all of them are unknown. Pipeline output knows every
+// figure: a disease without trials has a trial total of 0, and one without
+// medicines has an empty list.
+
+/**
+ * Cure ladder, by best approved option. Used for curated diseases only, because a
+ * rule cannot tell symptom relief from a cure: each position is hand-checked
+ * against a WHO or NHS source in pipeline/curated.json.
+ */
+export const LADDER = [
+  'No treatment yet',
+  'Symptom relief',
+  'Slows the disease',
+  'Long-term control',
+  'Curable',
+  'Preventable',
+] as const;
+
+export type LadderLevel = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface Source {
+  label: string;
+  url: string;
+}
+
+/** Hand-reviewed statement about where a disease stands, with sources. */
+export interface Curated {
+  summary: string;
+  ladder: LadderLevel;
+  reason: string;
+  sources: Source[];
+}
+
+export type Phase = 1 | 2 | 3;
+
+export type SponsorKind = 'industry' | 'academic' | 'government';
+
+export interface TrialRef {
+  nct: string;
+  title: string;
+  /** Highest phase, used for counting. */
+  phase: Phase;
+  /** As registered, for example "Phase 1/2". */
+  phaseLabel: string;
+  status: 'Recruiting' | 'Active, not recruiting' | 'Not yet recruiting' | 'Enrolling by invitation';
+  sponsor: string;
+  sponsorKind: SponsorKind;
+  /** ISO date, possibly year-month only. */
+  start: string | null;
+  interventions: string[];
+}
+
+export interface TrialSummary {
+  /** Active interventional drug trials in phases 1–3, including trials for narrower forms of the disease. */
+  total: number;
+  /** Trials registered for exactly this disease. */
+  direct: number;
+  byPhase: { 1: number; 2: number; 3: number };
+  /** Phase counts for the trials registered for exactly this disease. */
+  directByPhase: { 1: number; 2: number; 3: number };
+  recruiting: number;
+  byKind: { industry: number; academic: number; government: number };
+  sponsors: { name: string; kind: SponsorKind; count: number }[];
+  /** Most advanced first, capped. */
+  list: TrialRef[];
+}
+
+/** EU-authorised medicines for a disease, grouped by active substance. */
+export interface MedicineGroup {
+  substance: string;
+  /** Brand names, originator first. */
+  names: string[];
+  /** ISO date of the earliest EU authorisation in the group. */
+  firstAuthorised: string;
+  orphan: boolean;
+  advancedTherapy: boolean;
+  /** EMA page of the earliest medicine in the group. */
+  url: string;
+}
+
+export interface DiseaseLink {
+  slug: string;
+  name: string;
+}
+
+export interface Disease {
+  /** Mondo ID, for example MONDO:0005231. */
+  id: string;
+  slug: string;
+  name: string;
+  definition: string | null;
+  synonyms: string[];
+  rare: boolean;
+  /** Total 0 when no active trial matched. Null when not known (sample data). */
+  trials: TrialSummary | null;
+  /** Empty when no EU-approved medicine matched. Null when not known (sample data). */
+  medicines: MedicineGroup[] | null;
+  curated: Curated | null;
+  broader: DiseaseLink[];
+  narrower: DiseaseLink[];
+  /** Every disease needs at least one source for what its page shows. */
+  sources: Source[];
+}
+
+export interface Approval {
+  name: string;
+  substance: string;
+  date: string;
+  /** No earlier EU-authorised medicine has this active substance. */
+  newSubstance: boolean;
+  orphan: boolean;
+  advancedTherapy: boolean;
+  conditional: boolean;
+  url: string;
+  areas: string[];
+  diseases: DiseaseLink[];
+}
+
+export interface Totals {
+  humanDiseases: number;
+  diseasePages: number;
+  /** The figures below are null when not known (sample data). */
+  withMedicines: number | null;
+  withTrials: number | null;
+  activeTrials: number | null;
+  /** All active trials by highest phase. */
+  trialsByPhase: { 1: number; 2: number; 3: number } | null;
+  newMedicines12m: number | null;
+}
+
+export interface Dataset {
+  /** True while the site runs on hand-written fixtures instead of pipeline output. */
+  sample: boolean;
+  generatedAt: string;
+  sourceVersions: { mondo: string | null; clinicalTrials: string | null; ema: string | null; mesh: string | null };
+  totals: Totals;
+  diseases: Disease[];
+  /** Null when not known (sample data). */
+  recentApprovals: Approval[] | null;
+}
+
+/** What a search row's status number means: its index in this list. */
+export const SEARCH_STATUS = ['none', 'trials', 'medicines'] as const;
+
+/**
+ * One row per human disease, for search: [name, slug or null, status, synonyms, via].
+ * Status, counting narrower forms: 2 has EU medicines, 1 has active trials, 0 neither
+ * (see SEARCH_STATUS), null not known (sample data).
+ * `via` is the row index of the nearest broader disease with a page, for diseases without one.
+ */
+export type SearchRow = [name: string, slug: string | null, status: 0 | 1 | 2 | null, synonyms: string[], via: number | null];

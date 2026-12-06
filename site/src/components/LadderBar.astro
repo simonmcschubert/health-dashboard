@@ -1,0 +1,27 @@
+---
+import { LADDER, type LadderLevel } from '../lib/data';
+
+interface Props {
+  level: LadderLevel;
+}
+
+const { level } = Astro.props;
+---
+
+<ol class="grid grid-cols-3 gap-x-1.5 gap-y-3 sm:grid-cols-6" aria-label={`Cure ladder: ${LADDER[level]}, level ${level} of 5`}>
+  {
+    LADDER.map((label, i) => (
+      <li aria-current={i === level ? 'step' : undefined}>
+        <span class:list={['block h-2 rounded-full', i <= level ? 'bg-progress' : 'bg-muted']} />
+        <span
+          class:list={[
+            'mt-2 block text-xs leading-tight',
+            i === level ? 'font-semibold text-foreground' : 'text-muted-foreground',
+          ]}
+        >
+          {label}
+        </span>
+      </li>
+    ))
+  }
+</ol>

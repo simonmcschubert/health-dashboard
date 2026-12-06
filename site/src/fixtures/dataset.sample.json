@@ -1,0 +1,66 @@
+{
+  "sample": true,
+  "generatedAt": "2026-11-07",
+  "sourceVersions": { "mondo": null, "clinicalTrials": null, "ema": null, "mesh": null },
+  "totals": { "humanDiseases": 3, "diseasePages": 3, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
+  "recentApprovals": null,
+  "diseases": [
+    {
+      "id": "MONDO:0005231",
+      "slug": "hepatitis-c-virus-infection",
+      "name": "Hepatitis C virus infection",
+      "definition": "A viral infection caused by the hepatitis C virus.",
+      "synonyms": ["Hepatitis C infection"],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "summary": "Antiviral medicines cure more than 95% of people with hepatitis C, but few are diagnosed and treated.",
+        "ladder": 4,
+        "reason": "Direct-acting antiviral medicines cure more than 95% of people with hepatitis C infection.",
+        "sources": [{ "label": "WHO fact sheet: Hepatitis C (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Hepatitis C (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
+    },
+    {
+      "id": "MONDO:0004619",
+      "slug": "measles",
+      "name": "Measles",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "summary": "Two doses of a safe, inexpensive vaccine prevent measles.",
+        "ladder": 5,
+        "reason": "Vaccination is the best way to prevent measles. Children need two doses to be immune.",
+        "sources": [{ "label": "WHO fact sheet: Measles (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Measles (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
+    },
+    {
+      "id": "MONDO:0004976",
+      "slug": "amyotrophic-lateral-sclerosis",
+      "name": "Amyotrophic lateral sclerosis",
+      "definition": null,
+      "synonyms": ["ALS"],
+      "rare": true,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "summary": "There is no cure yet. A medicine called riluzole can help slow it down.",
+        "ladder": 2,
+        "reason": "Riluzole can help slow the progression of ALS, but nothing cures it yet.",
+        "sources": [{ "label": "NHS: Motor neurone disease (reviewed February 2025)", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "NHS: Motor neurone disease (reviewed February 2025)", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+    }
+  ]
+}

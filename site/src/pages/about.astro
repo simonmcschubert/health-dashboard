@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import { LADDER, loadDataset } from '../lib/data';
+import { date, num } from '../lib/format';
+import { SITE } from '../lib/site';
+
+const { totals, sourceVersions, generatedAt } = loadDataset();
+const toc = [
+  ['what', 'What this site shows'],
+  ['sources', 'Where the data comes from'],
+  ['method', 'How diseases, trials and medicines are matched'],
+  ['ladder', 'The cure ladder'],
+  ['limits', 'What the data cannot tell you'],
+  ['privacy', 'Privacy'],
+  ['licence', 'Licences and credits'],
+];
+---
+
+<Base title="About the data" description="How this site is built: open data sources, matching method, limitations, privacy and licences.">
+  <div class="grid gap-10 pt-12 sm:pt-16 lg:grid-cols-[1fr_15rem]">
+    <article class="max-w-3xl">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">About the data</h1>
+      <p class="mt-4 text-lg text-pretty text-muted-foreground">
+        {SITE.name} shows progress toward treating and curing diseases, using only open data that anyone can check. It is
+        information, not medical advice.
+      </p>
+
+      <div class="mt-10 space-y-12 text-pretty [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_p]:mt-3 [&_p]:leading-7 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+        <section id="what">
+          <h2>What this site shows</h2>
+          <p>
+            For each disease it shows how many drug trials are active and how far they have come, who runs them, and which
+            medicines are approved in the European Union. A few diseases also have a hand-checked summary of where things
+            stand.
+          </p>
+          <p>
+            {totals.activeTrials === null
+              ? 'This build uses sample data.'
+              : `The current data covers ${num(totals.humanDiseases)} human diseases, ${num(totals.activeTrials)} active drug trials and ${num(totals.diseasePages)} disease pages. It was built on ${date(generatedAt)}.`}
+          </p>
+        </section>
+
+        <section id="sources">
+          <h2>Where the data comes from</h2>
+          <ul>
+            <li>
+              <a class="link" href="https://mondo.monarchinitiative.org/">Mondo Disease Ontology</a>: the list of diseases,
+              their names, definitions and how they relate to each other.
+              {sourceVersions.mondo && ` Release ${sourceVersions.mondo}.`}
+            </li>
+            <li>
+              <a class="link" href="https://clinicaltrials.gov/">ClinicalTrials.gov</a>, run by the U.S. National Library of
+              Medicine: active interventional trials of drugs, biologics and genetic therapies in phases 1 to 3, worldwide.
+              {sourceVersions.clinicalTrials && ` Data as of ${date(sourceVersions.clinicalTrials.slice(0, 10))}.`}
+            </li>
+            <li>
+              <a class="link" href="https://www.ema.europa.eu/en/medicines/download-medicine-data">European Medicines Agency</a>:
+              human medicines currently authorised in the EU, with their therapeutic areas and authorisation dates.
+              {sourceVersions.ema && ` Data as of ${date(sourceVersions.ema.slice(0, 10))}.`}
+            </li>
+            <li>
+              <a class="link" href="https://www.nlm.nih.gov/mesh/meshhome.html">Medical Subject Headings (MeSH)</a>
+              {sourceVersions.mesh && ` ${sourceVersions.mesh}`}: the shared vocabulary used to connect trials and medicines to
+              diseases.
+            </li>
+            <li>Reviewed summaries cite their source on each page, mostly WHO fact sheets and the NHS.</li>
+          </ul>
+          <p>The data is rebuilt every day. Every page lists its sources.</p>
+        </section>
+
+        <section id="method">
+          <h2>How diseases, trials and medicines are matched</h2>
+          <p>
+            ClinicalTrials.gov tags each trial with MeSH terms for its conditions, and the EMA lists MeSH terms for each
+            medicine’s therapeutic area. Mondo links many diseases to MeSH terms. Where no link exists, names and synonyms are
+            matched exactly. Nothing is matched by guesswork or AI.
+          </p>
+          <p>
+            Counts on a disease page include its more specific forms. The page for hepatitis C, for example, includes trials
+            and medicines for chronic hepatitis C. The headline totals on the home page count each disease only for the data
+            registered for it directly.
+          </p>
+          <p>
+            A trial counts as active when it is recruiting, about to recruit, enrolling by invitation, or still running. Its
+            phase is the highest one it registers, so a phase 1/2 trial counts as phase 2. Medicines are grouped by active
+            substance, so a medicine and its generics appear once.
+          </p>
+        </section>
+
+        <section id="ladder">
+          <h2>The cure ladder</h2>
+          <p>Reviewed diseases are placed on a ladder by the best option available today:</p>
+          <ol class="mt-3 list-decimal space-y-1 pl-5">
+            {LADDER.map((label, i) => <li value={i}>{label}</li>)}
+          </ol>
+          <p>
+            Placing a disease on the ladder needs a person to check the evidence, so only a few diseases have one so far. All
+            other pages show the trial and approval data without a ladder position.
+          </p>
+        </section>
+
+        <section id="limits">
+          <h2>What the data cannot tell you</h2>
+          <ul>
+            <li>Approval in the EU does not mean a medicine is available, affordable or reimbursed in every country.</li>
+            <li>Prices are not shown. Many negotiated prices are confidential.</li>
+            <li>A trial count measures research activity, not how promising the research is. Most trials do not lead to a new medicine.</li>
+            <li>Trials not registered on ClinicalTrials.gov are missing, as is research before the first trial in people.</li>
+            <li>Matching by MeSH terms misses some trials, especially those registered only under broad or unusual condition names.</li>
+            <li>Approvals outside the EU, such as by the U.S. FDA, are not included yet.</li>
+          </ul>
+        </section>
+
+        <section id="privacy">
+          <h2>Privacy</h2>
+          <p>
+            No cookies, no analytics, no tracking and no third-party requests. The site is a set of static pages; search runs
+            in your browser.
+          </p>
+        </section>
+
+        <section id="licence">
+          <h2>Licences and credits</h2>
+          <ul>
+            <li>Disease names and definitions from the Mondo Disease Ontology, licensed CC BY 4.0.</li>
+            <li>Trial data from ClinicalTrials.gov, U.S. National Library of Medicine.</li>
+            <li>Medicine data from the European Medicines Agency, reproduced with acknowledgement of the source.</li>
+            <li>MeSH from the U.S. National Library of Medicine.</li>
+            <li>
+              The site’s code is public on <a class="link" href={SITE.repo}>GitHub</a>, and its compiled data is published on
+              this site. No licence has been chosen yet, so all rights are reserved for now.
+            </li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <aside class="hidden lg:block">
+      <nav aria-label="On this page" class="sticky top-24 text-sm">
+        <p class="font-medium">On this page</p>
+        <ul class="mt-3 space-y-2 text-muted-foreground">
+          {toc.map(([id, label]) => (
+            <li><a href={`#${id}`} class="hover:text-foreground">{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  </div>
+</Base>
