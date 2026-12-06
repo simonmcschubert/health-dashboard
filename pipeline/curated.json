@@ -1,0 +1,51 @@
+[
+  {
+    "id": "MONDO:0004651",
+    "summary": "Eradicated. Vaccination ended smallpox worldwide.",
+    "ladder": 5,
+    "reason": "WHO certified smallpox as eradicated in December 1979.",
+    "sources": [{ "label": "WHO: Smallpox questions and answers", "url": "https://www.who.int/news-room/questions-and-answers/item/smallpox" }]
+  },
+  {
+    "id": "MONDO:0004619",
+    "summary": "Two doses of a safe, inexpensive vaccine prevent measles.",
+    "ladder": 5,
+    "reason": "Vaccination is the best way to prevent measles. Children need two doses to be immune.",
+    "sources": [{ "label": "WHO fact sheet: Measles (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
+  },
+  {
+    "id": "MONDO:0017373",
+    "summary": "There is no cure, but vaccination protects a child for life.",
+    "ladder": 5,
+    "reason": "Polio can only be prevented. Polio vaccine, given multiple times, can protect a child for life.",
+    "sources": [{ "label": "WHO fact sheet: Poliomyelitis (April 2025)", "url": "https://www.who.int/news-room/fact-sheets/detail/poliomyelitis" }]
+  },
+  {
+    "id": "MONDO:0018076",
+    "summary": "Preventable and curable. TB is usually treated with antibiotics.",
+    "ladder": 4,
+    "reason": "Tuberculosis is preventable and curable, and is usually treated with antibiotics.",
+    "sources": [{ "label": "WHO fact sheet: Tuberculosis (March 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis" }]
+  },
+  {
+    "id": "MONDO:0005231",
+    "summary": "Antiviral medicines cure more than 95% of people with hepatitis C, but few are diagnosed and treated.",
+    "ladder": 4,
+    "reason": "Direct-acting antiviral medicines cure more than 95% of people with hepatitis C infection.",
+    "sources": [{ "label": "WHO fact sheet: Hepatitis C (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
+  },
+  {
+    "id": "MONDO:0005109",
+    "summary": "No cure yet, but treatment lets people with HIV live full and healthy lives.",
+    "ladder": 3,
+    "reason": "Antiretroviral therapy lowers the amount of virus in the body, stops symptoms and lets people live full and healthy lives.",
+    "sources": [{ "label": "WHO fact sheet: HIV and AIDS (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids" }]
+  },
+  {
+    "id": "MONDO:0004976",
+    "summary": "There is no cure yet. A medicine called riluzole can help slow it down.",
+    "ladder": 2,
+    "reason": "Riluzole can help slow the progression of ALS, but nothing cures it yet.",
+    "sources": [{ "label": "NHS: Motor neurone disease (reviewed February 2025)", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+  }
+]

@@ -1,0 +1,38 @@
+---
+import { LETTERS, letterOf, loadDataset } from '../lib/data';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const present = new Set(loadDataset().diseases.map((d) => letterOf(d.name)));
+const slugOf = (letter: string) => letter.toLowerCase();
+---
+
+<nav aria-label="Browse by first letter">
+  <ul class="flex flex-wrap gap-1.5">
+    {
+      LETTERS.map((letter) => (
+        <li>
+          {present.has(letter) ? (
+            <a
+              href={`/browse/${slugOf(letter)}/`}
+              aria-current={letter === current ? 'page' : undefined}
+              class:list={[
+                'inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors',
+                letter === current ? 'border-transparent bg-foreground text-background' : 'hover:bg-muted',
+              ]}
+            >
+              {letter}
+            </a>
+          ) : (
+            <span class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-dashed px-2 text-sm text-muted-foreground/60">
+              {letter}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>

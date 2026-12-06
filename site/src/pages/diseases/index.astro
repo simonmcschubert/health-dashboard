@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import AreaTiles from '../../components/AreaTiles.astro';
+import DiseaseCard from '../../components/DiseaseCard.astro';
+import LetterNav from '../../components/LetterNav.astro';
+import Section from '../../components/Section.astro';
+import { areas, loadDataset, mostResearched } from '../../lib/data';
+import { num } from '../../lib/format';
+
+const { totals } = loadDataset();
+const areaList = areas();
+const top = mostResearched(12);
+---
+
+<Base
+  title="All diseases"
+  description={`Browse ${num(totals.diseasePages)} diseases with active drug trials or EU-approved medicines, out of ${num(totals.humanDiseases)} known human diseases.`}
+>
+  <header class="pt-12 sm:pt-16">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">All diseases</h1>
+    <p class="mt-3 max-w-2xl text-lg text-pretty text-muted-foreground">
+      {num(totals.diseasePages)} diseases have active drug trials, EU-approved medicines or a reviewed summary. Search covers
+      all {num(totals.humanDiseases)} known human diseases.
+    </p>
+    <a
+      href="/browse/a/"
+      data-search-open
+      class="mt-6 inline-flex h-11 w-full max-w-md items-center gap-3 rounded-lg border bg-card px-4 text-muted-foreground shadow-xs transition-colors hover:bg-muted/40"
+    >
+      <svg viewBox="0 0 24 24" class="size-4 shrink-0" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span>Search by name…</span>
+      <kbd class="kbd ml-auto">/</kbd>
+    </a>
+  </header>
+
+  <Section title="A to Z">
+    <LetterNav />
+  </Section>
+
+  {
+    areaList.length > 0 && (
+      <Section title="By area" description="Each area includes all the more specific diseases within it.">
+        <AreaTiles areas={areaList} medicines />
+      </Section>
+    )
+  }
+
+  {
+    top.length > 0 && (
+      <Section title="Most active research" description="Diseases with the most active drug trials registered for them.">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {top.map((d) => (
+            <DiseaseCard disease={d} direct />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+</Base>

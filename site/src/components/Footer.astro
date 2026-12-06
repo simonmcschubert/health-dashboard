@@ -1,0 +1,41 @@
+---
+import Logo from './Logo.astro';
+import { loadDataset } from '../lib/data';
+import { date } from '../lib/format';
+import { SITE } from '../lib/site';
+
+const { generatedAt, sample } = loadDataset();
+---
+
+<footer class="mt-24 border-t">
+  <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6 lg:px-8">
+    <div>
+      <a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
+        <Logo class="size-6" />
+        {SITE.name}
+      </a>
+      <p class="mt-3 max-w-sm text-pretty text-muted-foreground">
+        Built from open data{sample ? ' (sample data)' : `, last updated ${date(generatedAt)}`}. No cookies, no tracking,
+        no ads.
+      </p>
+      <p class="mt-3 text-muted-foreground">Information only, not medical advice.</p>
+    </div>
+    <div>
+      <h2 class="font-medium">Explore</h2>
+      <ul class="mt-3 space-y-2 text-muted-foreground">
+        <li><a class="hover:text-foreground" href="/diseases/">All diseases</a></li>
+        <li><a class="hover:text-foreground" href="/new-medicines/">New medicines in the EU</a></li>
+        <li><a class="hover:text-foreground" href="/about/">About the data</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-medium">Data from</h2>
+      <ul class="mt-3 space-y-2 text-muted-foreground">
+        <li><a class="hover:text-foreground" href="https://clinicaltrials.gov/">ClinicalTrials.gov</a></li>
+        <li><a class="hover:text-foreground" href="https://www.ema.europa.eu/en/medicines">European Medicines Agency</a></li>
+        <li><a class="hover:text-foreground" href="https://mondo.monarchinitiative.org/">Mondo Disease Ontology</a> (CC BY 4.0)</li>
+        <li><a class="hover:text-foreground" href={SITE.repo}>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

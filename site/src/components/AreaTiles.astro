@@ -1,0 +1,31 @@
+---
+import type { Disease } from '../lib/data';
+import { diseaseUrl, figures, medicinesText, trialsText } from '../lib/disease';
+
+interface Props {
+  areas: { label: string; disease: Disease }[];
+  /** Also show how many EU-approved medicines each area has. */
+  medicines?: boolean;
+}
+
+const { areas, medicines: showMedicines = false } = Astro.props;
+---
+
+<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+  {
+    areas.map(({ label, disease }) => {
+      const f = figures(disease);
+      return (
+        <li>
+          <a href={diseaseUrl(disease.slug)} class="card flex h-full flex-col gap-1 px-4 py-3 transition-colors hover:bg-muted/40">
+            <span class="font-medium">{label}</span>
+            <span class="text-xs text-muted-foreground tabular-nums">
+              {f.trials !== null && trialsText(f.trials)}
+              {showMedicines && f.medicines ? ` · ${medicinesText(f.medicines)}` : ''}
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

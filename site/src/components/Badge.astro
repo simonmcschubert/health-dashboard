@@ -1,0 +1,25 @@
+---
+interface Props {
+  variant?: 'default' | 'progress' | 'soft' | 'outline' | 'muted';
+  title?: string;
+}
+
+const { variant = 'outline', title } = Astro.props;
+const styles = {
+  default: 'border-transparent bg-foreground text-background',
+  progress: 'border-transparent bg-progress text-progress-foreground',
+  soft: 'border-transparent bg-progress-soft text-progress-ink',
+  outline: 'text-foreground',
+  muted: 'border-transparent bg-muted text-muted-foreground',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+    styles[variant],
+  ]}
+  title={title}
+>
+  <slot />
+</span>

@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import ApprovalList from '../components/ApprovalList.astro';
+import { loadDataset, type Approval } from '../lib/data';
+import { monthHeading, num } from '../lib/format';
+
+const { recentApprovals } = loadDataset();
+// Null in sample data: the list is not known yet.
+const approvals = recentApprovals ?? [];
+const months = new Map<string, Approval[]>();
+for (const a of approvals) {
+  const key = a.date.slice(0, 7);
+  months.set(key, [...(months.get(key) ?? []), a]);
+}
+const counts = {
+  newSubstance: approvals.filter((a) => a.newSubstance).length,
+  orphan: approvals.filter((a) => a.orphan).length,
+  advanced: approvals.filter((a) => a.advancedTherapy).length,
+};
+---
+
+<Base
+  title="New medicines in the EU"
+  description={`${recentApprovals === null ? 'New' : `${num(recentApprovals.length)} new`} medicines authorised in the EU in the last 12 months, from European Medicines Agency data.`}
+>
+  <header class="pt-12 sm:pt-16">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">New medicines in the EU</h1>
+    <p class="mt-3 max-w-2xl text-lg text-pretty text-muted-foreground">
+      {
+        recentApprovals === null
+          ? 'The list of new medicines appears once the data pipeline has run.'
+          : `${num(recentApprovals.length)} medicines were authorised in the last 12 months. ${num(counts.newSubstance)} bring an active substance new to the EU, ${num(counts.orphan)} are for rare diseases and ${num(counts.advanced)} are gene or cell therapies.`
+      }
+    </p>
+    <p class="mt-3 max-w-2xl text-sm text-muted-foreground">
+      Generics and biosimilars are left out. A medicine counts as authorised once the European Commission grants its
+      marketing authorisation on the advice of the European Medicines Agency.
+    </p>
+  </header>
+
+  {
+    [...months].map(([month, approvals]) => (
+      <section class="mt-10" aria-labelledby={`m-${month}`}>
+        <h2 id={`m-${month}`} class="mb-3 text-sm font-medium text-muted-foreground">
+          {monthHeading(`${month}-01`)} · {num(approvals.length)}
+        </h2>
+        <ApprovalList approvals={approvals} />
+      </section>
+    ))
+  }
+</Base>

@@ -1,0 +1,35 @@
+---
+import { loadDataset } from '../lib/data';
+import { figure } from '../lib/format';
+
+// The path a new medicine takes, with today's counts at each step.
+const { totals } = loadDataset();
+const steps = [
+  { label: 'Phase 1', note: 'First tests in people', value: totals.trialsByPhase?.[1] ?? null, dot: 'bg-phase-1' },
+  { label: 'Phase 2', note: 'Does it work?', value: totals.trialsByPhase?.[2] ?? null, dot: 'bg-phase-2' },
+  { label: 'Phase 3', note: 'Large confirmation trials', value: totals.trialsByPhase?.[3] ?? null, dot: 'bg-phase-3' },
+  { label: 'Approved in the EU', note: 'New medicines, last 12 months', value: totals.newMedicines12m, dot: 'bg-progress' },
+];
+---
+
+<aside class="card p-5 sm:p-6" aria-labelledby="path-heading">
+  <h2 id="path-heading" class="text-sm font-medium text-muted-foreground">The path to a new medicine, today</h2>
+  <ol class="relative mt-5 space-y-5">
+    <span class="absolute top-2 bottom-2 left-[5px] w-px bg-border" aria-hidden="true"></span>
+    {
+      steps.map((s) => (
+        <li class="relative flex items-center gap-4 pl-7">
+          <span class:list={['absolute top-1/2 left-0 size-[11px] -translate-y-1/2 rounded-full ring-4 ring-card', s.dot]} aria-hidden="true" />
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-medium">{s.label}</span>
+            <span class="block text-xs text-muted-foreground">{s.note}</span>
+          </span>
+          <span class="text-lg font-semibold tabular-nums">{figure(s.value) ?? '—'}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="mt-5 border-t pt-4 text-xs text-muted-foreground">
+    Active drug trials worldwide by phase, from ClinicalTrials.gov. Approvals from the European Medicines Agency.
+  </p>
+</aside>

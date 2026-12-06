@@ -1,0 +1,12 @@
+---
+import Badge from './Badge.astro';
+import { LADDER, type LadderLevel } from '../lib/data';
+
+interface Props {
+  level: LadderLevel;
+}
+
+const { level } = Astro.props;
+---
+
+<Badge variant={level >= 4 ? 'progress' : level >= 2 ? 'soft' : 'muted'}>{LADDER[level]}</Badge>

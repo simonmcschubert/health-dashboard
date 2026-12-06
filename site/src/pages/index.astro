@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import ApprovalList from '../components/ApprovalList.astro';
+import AreaTiles from '../components/AreaTiles.astro';
+import DiseaseCard from '../components/DiseaseCard.astro';
+import HeroPath from '../components/HeroPath.astro';
+import LadderBadge from '../components/LadderBadge.astro';
+import Section from '../components/Section.astro';
+import StatCard from '../components/StatCard.astro';
+import { areas, curatedDiseases, loadDataset, mostResearched } from '../lib/data';
+import { diseaseUrl } from '../lib/disease';
+import { figure, num } from '../lib/format';
+import { SITE } from '../lib/site';
+
+const { totals, recentApprovals } = loadDataset();
+const researched = mostResearched(9);
+const milestones = curatedDiseases();
+const areaList = areas();
+---
+
+<Base title={`${SITE.name}: ${SITE.tagline}`} description={SITE.description} bare>
+  <div class="grid items-center gap-10 pt-14 pb-4 sm:pt-20 lg:grid-cols-[1fr_22rem] lg:gap-14">
+  <section>
+    <p class="inline-flex items-center gap-2 rounded-full border bg-progress-soft px-3 py-1 text-xs font-medium text-progress-ink">
+      <span class="size-1.5 rounded-full bg-progress" aria-hidden="true"></span>
+      {totals.newMedicines12m === null ? 'Sample data' : `${num(totals.newMedicines12m)} new medicines in the EU in the last 12 months`}
+    </p>
+    <h1 class="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
+      {SITE.tagline}
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">
+      See who is working on each disease, how far new treatments have come, and which medicines are already approved in the
+      EU. Built from open data, updated daily.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/diseases/"
+        data-search-open
+        class="inline-flex h-11 w-full max-w-md items-center gap-3 rounded-lg border bg-card px-4 text-muted-foreground shadow-xs transition-colors hover:bg-muted/40 sm:w-96"
+      >
+        <svg viewBox="0 0 24 24" class="size-4 shrink-0" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span>Search {num(totals.humanDiseases)} diseases…</span>
+        <kbd class="kbd ml-auto">/</kbd>
+      </a>
+      <a
+        href="/diseases/"
+        class="inline-flex h-11 items-center rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+      >
+        Browse all diseases
+      </a>
+    </div>
+  </section>
+  <HeroPath />
+  </div>
+
+  <section aria-label="At a glance" class="mt-12 grid gap-4 sm:grid-cols-3">
+    <StatCard
+      label="Diseases with an EU-approved medicine"
+      value={figure(totals.withMedicines)}
+      hint="from European Medicines Agency data"
+      href="/new-medicines/"
+    />
+    <StatCard
+      label="Diseases with active drug trials"
+      value={figure(totals.withTrials)}
+      hint={totals.activeTrials === null ? 'arrives with the data pipeline' : `${num(totals.activeTrials)} trials in phases 1 to 3`}
+      href="/diseases/"
+    />
+    <StatCard
+      label="New medicines in the last 12 months"
+      value={figure(totals.newMedicines12m)}
+      hint="authorised in the EU, excluding generics"
+      href="/new-medicines/"
+    />
+  </section>
+
+  {
+    milestones.length > 0 && (
+      <Section
+        title="Where cures and prevention already exist"
+        description="Hand-checked summaries, each backed by a WHO or NHS source. More diseases will be reviewed over time."
+      >
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {milestones.map((d) => (
+            <li>
+              <a href={diseaseUrl(d.slug)} class="card flex h-full flex-col gap-3 p-5 transition-colors hover:bg-muted/40">
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="leading-snug font-medium">{d.name}</h3>
+                  <LadderBadge level={d.curated!.ladder} />
+                </div>
+                <p class="text-sm text-pretty text-muted-foreground">{d.curated!.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  {
+    recentApprovals && recentApprovals.length > 0 && (
+      <Section
+        title="New medicines in the EU"
+        description="The latest medicines authorised by the European Commission on the advice of the European Medicines Agency."
+        link={{ href: '/new-medicines/', label: `All ${num(recentApprovals.length)} from the last 12 months` }}
+      >
+        <ApprovalList approvals={recentApprovals.slice(0, 5)} />
+      </Section>
+    )
+  }
+
+  {
+    researched.length > 0 && (
+      <Section
+        title="Where research is most active"
+        description="Diseases with the most active drug trials registered for them, in phases 1 to 3."
+        link={{ href: '/diseases/', label: 'All diseases' }}
+      >
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {researched.map((d) => (
+            <DiseaseCard disease={d} direct />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    areaList.length > 0 && (
+      <Section title="Browse by area" description="Each area includes all the more specific diseases within it.">
+        <AreaTiles areas={areaList} />
+      </Section>
+    )
+  }
+</Base>

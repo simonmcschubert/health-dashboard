@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  id?: string;
+  link?: { href: string; label: string };
+  class?: string;
+}
+
+const { title, description, id, link, class: className } = Astro.props;
+const headingId = id ?? `section-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<section class:list={['mt-14 sm:mt-16', className]} aria-labelledby={headingId}>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+      <h2 id={headingId} class="text-xl font-semibold tracking-tight">{title}</h2>
+      {description && <p class="mt-1 max-w-2xl text-sm text-pretty text-muted-foreground">{description}</p>}
+    </div>
+    {
+      link && (
+        <a href={link.href} class="text-sm font-medium text-progress-ink hover:underline">
+          {link.label} <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
+  <div class="mt-5">
+    <slot />
+  </div>
+</section>

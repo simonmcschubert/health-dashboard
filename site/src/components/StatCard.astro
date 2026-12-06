@@ -1,0 +1,23 @@
+---
+interface Props {
+  label: string;
+  /** Null when the data does not exist yet: shows a dash instead of an invented number. */
+  value: string | null;
+  hint: string;
+  href?: string;
+}
+
+const { label, value, hint, href } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  href={href}
+  class:list={['card flex flex-col p-5 sm:p-6', href && 'transition-colors hover:bg-muted/40']}
+>
+  <span class="text-sm font-medium text-muted-foreground">{label}</span>
+  <span class="mt-2 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+    {value ?? <span class="text-muted-foreground">—<span class="sr-only">not available yet</span></span>}
+  </span>
+  <span class="mt-1 text-sm text-muted-foreground">{hint}</span>
+</Tag>

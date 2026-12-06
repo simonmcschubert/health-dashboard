@@ -1,0 +1,52 @@
+---
+import Badge from './Badge.astro';
+import type { MedicineGroup } from '../lib/data';
+import { date, substance } from '../lib/format';
+
+interface Props {
+  medicines: MedicineGroup[];
+  /** Broad disease groups can have hundreds of medicines; show the newest ones. */
+  limit?: number;
+}
+
+const { medicines: all, limit = Infinity } = Astro.props;
+const medicines = all.slice(0, limit);
+const hidden = all.length - medicines.length;
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+<ul class="divide-y">
+  {
+    medicines.map((m) => (
+      <li class="flex flex-col gap-1.5 py-4 sm:flex-row sm:items-start sm:gap-5">
+        <div class="min-w-0 flex-1">
+          <a href={m.url} class="font-medium hover:underline hover:underline-offset-4">
+            {capitalise(substance(m.substance))}
+          </a>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {m.names.slice(0, 4).join(', ')}
+            {m.names.length > 4 && ` and ${m.names.length - 4} more`}
+          </p>
+          {(m.advancedTherapy || m.orphan) && (
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              {m.advancedTherapy && <Badge variant="soft">Gene or cell therapy</Badge>}
+              {m.orphan && <Badge title="Medicine for a rare disease">Orphan medicine</Badge>}
+            </div>
+          )}
+        </div>
+        <p class="shrink-0 text-sm text-muted-foreground tabular-nums sm:text-right">
+          First approved
+          <br class="hidden sm:block" />
+          <time datetime={m.firstAuthorised}> {date(m.firstAuthorised)}</time>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+{
+  hidden > 0 && (
+    <p class="border-t pt-4 text-sm text-muted-foreground">
+      And {hidden} older active substances. Open a more specific form of this disease to see them all.
+    </p>
+  )
+}

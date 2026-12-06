@@ -1,0 +1,38 @@
+---
+import type { TrialSummary } from '../lib/data';
+import { num } from '../lib/format';
+
+interface Props {
+  byPhase: TrialSummary['byPhase'];
+}
+
+// Labels are HTML so they stay readable at any width. Only the bars are SVG,
+// so their widths are attributes rather than inline styles and the strict CSP holds.
+const { byPhase } = Astro.props;
+const rows = [
+  { label: 'Phase 1', note: 'Is it safe?', value: byPhase[1], fill: 'fill-phase-1' },
+  { label: 'Phase 2', note: 'Does it work?', value: byPhase[2], fill: 'fill-phase-2' },
+  { label: 'Phase 3', note: 'Large confirmation trials', value: byPhase[3], fill: 'fill-phase-3' },
+];
+const max = Math.max(1, ...rows.map((r) => r.value));
+---
+
+<dl class="grid grid-cols-[minmax(6.5rem,auto)_1fr_auto] items-center gap-x-4 gap-y-4">
+  {
+    rows.map((r) => (
+      <>
+        <dt>
+          <span class="block text-sm font-semibold">{r.label}</span>
+          <span class="block text-xs text-muted-foreground">{r.note}</span>
+        </dt>
+        <dd class="contents">
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" class="h-5 w-full overflow-hidden rounded-md" aria-hidden="true">
+            <rect x="0" y="0" width="100" height="10" class="fill-muted" />
+            <rect x="0" y="0" width={r.value === 0 ? 0 : Math.max(1.5, (r.value / max) * 100)} height="10" class={r.fill} />
+          </svg>
+          <span class="min-w-8 text-right text-sm font-semibold tabular-nums">{num(r.value)}</span>
+        </dd>
+      </>
+    ))
+  }
+</dl>

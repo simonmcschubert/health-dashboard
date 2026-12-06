@@ -1,0 +1,14 @@
+---
+import Badge from './Badge.astro';
+import { STATUS_LABEL, figures } from '../lib/disease';
+import type { Disease } from '../lib/data';
+
+interface Props {
+  disease: Disease;
+}
+
+const { status } = figures(Astro.props.disease);
+const variant = status === 'medicines' ? 'soft' : status === 'trials' ? 'outline' : 'muted';
+---
+
+{status && <Badge variant={variant}>{STATUS_LABEL[status]}</Badge>}

@@ -1,0 +1,49 @@
+---
+import Badge from './Badge.astro';
+import type { TrialRef } from '../lib/data';
+import { date } from '../lib/format';
+
+interface Props {
+  trials: TrialRef[];
+  /** ISO date of the data, to tell past start dates from planned ones. */
+  today: string;
+}
+
+const { trials, today } = Astro.props;
+const KIND = { industry: 'Company', academic: 'University or non-profit', government: 'Government' };
+---
+
+<ul class="divide-y">
+  {
+    trials.map((t) => (
+      <li class="flex flex-col gap-2 py-4 sm:flex-row sm:gap-5">
+        <div class="w-28 shrink-0">
+          <Badge variant={t.phase === 3 ? 'soft' : 'outline'}>{t.phaseLabel}</Badge>
+        </div>
+        <div class="min-w-0 flex-1">
+          <a href={`https://clinicaltrials.gov/study/${t.nct}`} class="font-medium text-pretty hover:underline hover:underline-offset-4">
+            {t.title || t.nct}
+          </a>
+          {t.interventions.length > 0 && (
+            <p class="mt-1 text-sm text-muted-foreground">Testing {t.interventions.slice(0, 3).join(', ')}</p>
+          )}
+          <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span title={KIND[t.sponsorKind]}>{t.sponsor}</span>
+            <span aria-hidden="true">·</span>
+            <span class:list={[t.status === 'Recruiting' && 'font-medium text-progress-ink']}>{t.status}</span>
+            {t.start && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {t.start > today ? 'Starts' : 'Started'} {date(t.start)}
+                </span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            <span class="tabular-nums">{t.nct}</span>
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
