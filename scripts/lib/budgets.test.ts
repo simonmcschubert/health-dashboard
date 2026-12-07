@@ -21,10 +21,12 @@ test('flags inline scripts, inline styles and style attributes', () => {
   assert.match(checkHtml('a.html', page('<h1 style="color:red">x</h1>')).join(), /style=""/);
 });
 
-test('flags resources from other domains but allows outbound links', () => {
+test('flags resources from other domains but allows outbound and canonical links', () => {
   assert.match(checkHtml('a.html', page('<h1>x</h1><img src="https://cdn.example/a.png">')).join(), /another domain/);
   assert.match(checkHtml('a.html', page('<h1>x</h1>', '<link rel="stylesheet" href="//fonts.example/a.css">')).join(), /another domain/);
   assert.deepEqual(checkHtml('a.html', page('<h1>x</h1><a href="https://who.int">WHO</a>')), []);
+  assert.deepEqual(checkHtml('a.html', page('<h1>x</h1>', '<link rel="canonical" href="https://example.org/a/">')), []);
+  assert.match(checkHtml('a.html', page('<h1>x</h1>', '<link rel="icon" href="https://cdn.example/i.svg">')).join(), /another domain/);
 });
 
 test('pages may load at most one script', () => {

@@ -45,7 +45,14 @@ const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
 const STYLE_ATTRIBUTE = /<[a-z][^>]*\sstyle\s*=/i;
 const STYLE_ELEMENT = /<style\b/i;
 const THIRD_PARTY_SRC = /<(script|img|iframe|source|video|audio|embed)\b[^>]*\bsrc\s*=\s*["']?(https?:)?\/\//i;
-const THIRD_PARTY_LINK = /<link\b[^>]*\bhref\s*=\s*["']?(https?:)?\/\//i;
+const LINK_TAG = /<link\b[^>]*>/gi;
+const ABSOLUTE_HREF = /\bhref\s*=\s*["']?(https?:)?\/\//i;
+// A canonical link only names the page's public address (set once SITE_URL is); browsers never fetch it.
+const CANONICAL = /\brel\s*=\s*["']?canonical["'\s\/>]/i;
+
+function linksToAnotherDomain(html: string): boolean {
+  return (html.match(LINK_TAG) ?? []).some((tag) => ABSOLUTE_HREF.test(tag) && !CANONICAL.test(tag));
+}
 
 /** Rules every built HTML page must follow. `file` is relative to the build output. */
 export function checkHtml(file: string, html: string): string[] {
@@ -63,7 +70,7 @@ export function checkHtml(file: string, html: string): string[] {
   if (STYLE_ATTRIBUTE.test(html)) fail('style="" attribute (blocked by the CSP)');
 
   // Privacy: no requests to other domains.
-  if (THIRD_PARTY_SRC.test(html) || THIRD_PARTY_LINK.test(html)) fail('loads a resource from another domain');
+  if (THIRD_PARTY_SRC.test(html) || linksToAnotherDomain(html)) fail('loads a resource from another domain');
 
   // One shared script at most (the search dialog); content itself never needs JavaScript.
   const scripts = (html.match(EXTERNAL_SCRIPT) ?? []).length;
