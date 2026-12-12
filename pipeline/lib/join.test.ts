@@ -296,3 +296,19 @@ test('a corrected study retracts invalid milestones without erasing their first 
   const confirmed = run({ previous, timelineStudies: [reported], today: '2026-11-10' });
   assert.deepEqual(confirmed.history.observations, first.history.observations);
 });
+
+test('corrected records with no disease match disappear from the old timeline and its parents', () => {
+  const reported = { ...timelineStudy(study()), registration: '2025-01-02', start: '2025-02-01' };
+  const first = run({ timelineStudies: [reported] });
+  const corrected = run({
+    previous: first.history,
+    today: '2026-11-08',
+    timelineStudies: [{ ...reported, meshIds: [], conditions: ['Other'], start: undefined }],
+    medicines: [{ ...parseEma(EMA)[0], areas: ['Other'] }],
+  });
+  assert.equal(first.history.observations.length, 3);
+  assert.ok(corrected.dataset.diseases.every((d) => d.timeline!.length === 0));
+  const previous = readHistory(writeHistory(corrected.history), '2026-11-09');
+  const confirmed = run({ previous, today: '2026-11-09', timelineStudies: [reported] });
+  assert.deepEqual(confirmed.history.observations, first.history.observations);
+});

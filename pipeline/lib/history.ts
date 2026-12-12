@@ -53,10 +53,14 @@ export function observe(
   versions: Dataset['sourceVersions'],
 ): History {
   const rows = new Map(previous?.observations.map((row) => [eventKey(row.event), row]));
+  function retract(key: string) {
+    const old = rows.get(key);
+    if (old) rows.set(key, { ...old, retracted: true });
+  }
   function record(event: TimelineEvent, diseases: string[]) {
-    if (!diseases.length || event.date > today) return;
-    if (!validEvent(event, today)) throw new Error(`Invalid timeline event for ${eventKey(event)}`);
     const key = eventKey(event);
+    if (!diseases.length || event.date > today) return retract(key);
+    if (!validEvent(event, today)) throw new Error(`Invalid timeline event for ${key}`);
     event.firstSeen = rows.get(key)?.event.firstSeen ?? today;
     rows.set(key, { event, diseases });
   }
@@ -65,12 +69,14 @@ export function observe(
     const diseases = match.trial(study);
     for (const kind of ['registration', 'start', 'results'] as const) {
       const date = study[kind];
-      if (date === null || (date && date > today)) {
+      if (date) {
+        record({ kind, date, title: study.title, nct: study.nct, firstSeen: today }, diseases);
+      } else {
+        // Even when a date is missing, a fetched record supplies current conditions.
         const key = kind + ':' + study.nct;
         const old = rows.get(key);
-        if (old) rows.set(key, { ...old, retracted: true });
-      } else if (date) {
-        record({ kind, date, title: study.title, nct: study.nct, firstSeen: today }, diseases);
+        if (date === null || !diseases.length) retract(key);
+        else if (old) rows.set(key, { ...old, diseases });
       }
     }
   }
