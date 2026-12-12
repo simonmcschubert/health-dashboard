@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadDataset } from '../lib/data';
+import { diseaseUrl } from '../lib/disease';
+import { num } from '../lib/format';
+
+const { germanBurden2017: causes } = loadDataset();
+const source = 'https://doi.org/10.5281/zenodo.14750006';
+const years = (value: number) => num(Math.round(value));
+---
+
+<Base
+  title="Healthy years lost in Germany in 2017"
+  description="Compare selected causes of illness and injury by the healthy years lost in Germany in 2017, using Robert Koch Institute estimates."
+>
+  <header class="max-w-3xl pt-12 sm:pt-16">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Healthy years lost in Germany in 2017</h1>
+    <p class="mt-4 text-lg text-pretty">
+      One disability-adjusted life year (DALY) represents one year of full health lost. It combines years lost to early
+      death with time spent in poor health, weighted by severity.
+    </p>
+    <p class="mt-3 text-pretty text-muted-foreground">
+      The <a class="link" href={source}>Robert Koch Institute (RKI)</a> estimated the burden of selected diseases and
+      injuries across Germany. Causes missing from the study may still have a large impact.
+    </p>
+  </header>
+
+  <div class="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    {
+      causes === null ? (
+        <p class="card p-5">The ranking appears after the data pipeline runs.</p>
+      ) : (
+        <div class="card overflow-hidden">
+          <table class="w-full text-left text-sm tabular-nums sm:text-base">
+            <caption class="sr-only">
+              Healthy years lost in Germany in 2017, ranked by estimated total DALYs with 95% uncertainty intervals
+            </caption>
+            <thead class="bg-muted/60 text-xs sm:text-sm">
+              <tr class="[&_th]:py-3 [&_th]:font-medium">
+                <th scope="col" class="w-10 px-2 text-center sm:px-4">Rank</th>
+                <th scope="col">Cause</th>
+                <th scope="col" class="px-3 text-right sm:px-5">
+                  DALYs
+                  <span class="block sm:hidden">95% interval</span>
+                </th>
+                <th scope="col" class="hidden pr-5 text-right sm:table-cell">95% uncertainty interval</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y border-t">
+              {causes.map(({ rkiId, cause, dalys, lower, upper, diseaseSlug }, i) => {
+                const interval = `${years(lower)}–${years(upper)}`;
+                return (
+                  <tr id={`rki-${rkiId}`} class="scroll-mt-16 hover:bg-muted/40">
+                    <td class="text-center text-sm text-muted-foreground">{i + 1}</td>
+                    <th scope="row" class="py-3 font-normal">
+                      {diseaseSlug ? <a class="link text-progress-ink" href={diseaseUrl(diseaseSlug)}>{cause}</a> : cause}
+                    </th>
+                    <td class="px-3 py-3 text-right font-semibold sm:px-5">
+                      {years(dalys)}
+                      <span class="block text-xs font-normal whitespace-nowrap text-muted-foreground sm:hidden">{interval}</span>
+                    </td>
+                    <td class="hidden pr-5 text-right text-sm whitespace-nowrap text-muted-foreground sm:table-cell">{interval}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
+    <aside class="space-y-7 text-sm leading-6 text-pretty [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_p+p]:mt-3">
+      <section>
+        <h2>How to read the ranking</h2>
+        <p>
+          These are population totals, rounded to whole years. They cannot tell you how many healthy years one person
+          can expect to live.
+        </p>
+        <p>
+          The 95% uncertainty intervals show how precise the estimates are. Where ranges overlap, small differences in
+          rank may mean little.
+        </p>
+        <p>
+          Follow the links to see current trials worldwide and EU-wide medicine approvals matched in European
+          Medicines Agency data. These figures cover different places and dates.
+        </p>
+      </section>
+      <section>
+        <h2>Who is included?</h2>
+        <p>
+          We use RKI’s combined totals across ages and sexes. Some estimates exclude age groups. Breast cancer covers
+          women only and prostate cancer covers men only.
+        </p>
+        <p>
+          We rank causes at a single level in RKI’s classification (level 3). Diabetes includes types 1 and 2, so we
+          don’t count them again separately.
+        </p>
+      </section>
+      <section>
+        <h2>Source and methods</h2>
+        <p>
+          Robert Koch Institute, <a class="link" href={source}>BURDEN 2020</a>, released 11 March 2025
+          under <a class="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected the 2017
+          national estimates, translated the labels and ranked the causes.
+        </p>
+        <p>
+          <a class="link" href="https://doi.org/10.3238/arztebl.m2022.0314">Study methods and limitations</a>
+          <br />
+          <a class="link" href="https://www.daly.rki.de/">Newer RKI results (in German)</a>
+        </p>
+      </section>
+    </aside>
+  </div>
+</Base>

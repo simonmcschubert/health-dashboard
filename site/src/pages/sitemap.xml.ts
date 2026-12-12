@@ -10,6 +10,7 @@ export function GET({ site }: APIContext) {
   const paths = [
     '/',
     '/diseases/',
+    '/burden/',
     '/new-medicines/',
     '/about/',
     ...LETTERS.filter((l) => letters.has(l)).map((l) => `/browse/${l.toLowerCase()}/`),

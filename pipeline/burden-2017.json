@@ -1,0 +1,21 @@
+[
+  {"id":2020,"name":"Untere Atemwegsinfektionen","dalys":224306.09,"lower":222505.28,"upper":238565.05},
+  {"id":3018,"name":"Trachea-, Bronchial- und Lungenkrebs","dalys":989188.13,"lower":981443,"upper":1012244.75},
+  {"id":3025,"name":"Brustkrebs","dalys":473366.16,"lower":454904.56,"upper":527689.81},
+  {"id":3029,"name":"Prostatakrebs","dalys":265264.38,"lower":246455.39,"upper":300985.25},
+  {"id":3007,"name":"Kolon- und Rektumkrebs","dalys":523154.59,"lower":512616.66,"upper":550668.63},
+  {"id":3060,"name":"Koronare Herzkrankheit","dalys":1918193.38,"lower":1897796,"upper":2033859.25},
+  {"id":3064,"name":"Schlaganfall","dalys":735883.44,"lower":727508.25,"upper":799155},
+  {"id":3068,"name":"Hypertensive Herzkrankheit","dalys":286381.41,"lower":266860.13,"upper":331849.69},
+  {"id":3086,"name":"Chronische obstruktive Lungenerkrankung","dalys":829713.5,"lower":696237.75,"upper":965784.06},
+  {"id":3123,"name":"Alzheimer- und andere Demenzerkrankungen","dalys":623514.5,"lower":539033.75,"upper":711637.88},
+  {"id":3163,"name":"Alkoholbezogene Störungen","dalys":427544.97,"lower":366548.38,"upper":501661.13},
+  {"id":3145,"name":"Depressive Störungen","dalys":469767.25,"lower":391219.38,"upper":607265.75},
+  {"id":3149,"name":"Angststörungen","dalys":500130.31,"lower":366540.88,"upper":702047.38},
+  {"id":3171,"name":"Diabetes mellitus","dalys":794940.19,"lower":665042.25,"upper":1050902.75},
+  {"id":3221,"name":"Schmerzen im unteren Rücken","dalys":1434131.75,"lower":1117225.13,"upper":1815325.63},
+  {"id":3224,"name":"Nackenschmerz","dalys":473412.91,"lower":383335.66,"upper":681440.25},
+  {"id":4002,"name":"Straßenverkehrsunfälle","dalys":212245.11,"lower":208370.06,"upper":263744.81},
+  {"id":4008,"name":"Andere Verkehrsunfälle","dalys":16460.89,"lower":15484.59,"upper":26583.77},
+  {"id":3128,"name":"Kopfschmerzerkrankungen","dalys":853028.25,"lower":666889.19,"upper":1104547.88}
+]

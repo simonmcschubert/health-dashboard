@@ -122,6 +122,16 @@ export interface Totals {
   newMedicines12m: number | null;
 }
 
+/** RKI BURDEN 2020, cause level 3. Absolute DALYs and their 95% uncertainty interval. */
+export interface BurdenCause {
+  rkiId: number;
+  cause: string;
+  dalys: number;
+  lower: number;
+  upper: number;
+  diseaseSlug?: string;
+}
+
 export interface Dataset {
   /** True while the site runs on hand-written fixtures instead of pipeline output. */
   sample: boolean;
@@ -131,6 +141,8 @@ export interface Dataset {
   diseases: Disease[];
   /** Null when not known (sample data). */
   recentApprovals: Approval[] | null;
+  /** German national estimates in descending order. Null in the sample. */
+  germanBurden2017: BurdenCause[] | null;
 }
 
 /** What a search row's status number means: its index in this list. */
