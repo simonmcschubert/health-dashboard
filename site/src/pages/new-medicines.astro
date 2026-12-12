@@ -21,7 +21,7 @@ const counts = {
 
 <Base
   title="New medicines in the EU"
-  description={`${recentApprovals === null ? 'New' : `${num(recentApprovals.length)} new`} medicines authorised in the EU in the last 12 months, from European Medicines Agency data.`}
+  description={`${recentApprovals === null ? 'New' : `${num(recentApprovals.length)} new`} medicines approved EU-wide in the last 12 months, from European Medicines Agency data. Excludes generics and biosimilars.`}
 >
   <header class="pt-12 sm:pt-16">
     <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">New medicines in the EU</h1>
@@ -29,12 +29,13 @@ const counts = {
       {
         recentApprovals === null
           ? 'The list of new medicines appears once the data pipeline has run.'
-          : `${num(recentApprovals.length)} medicines were authorised in the last 12 months. ${num(counts.newSubstance)} bring an active substance new to the EU, ${num(counts.orphan)} are for rare diseases and ${num(counts.advanced)} are gene or cell therapies.`
+          : `${num(recentApprovals.length)} medicines received EU-wide approval in the last 12 months. ${num(counts.newSubstance)} have an active substance that first appears in EMA data, ${num(counts.orphan)} are for rare diseases and ${num(counts.advanced)} are gene or cell therapies.`
       }
     </p>
     <p class="mt-3 max-w-2xl text-sm text-muted-foreground">
-      Generics and biosimilars are left out. A medicine counts as authorised once the European Commission grants its
-      marketing authorisation on the advice of the European Medicines Agency.
+      We count current approvals granted by the European Commission on the advice of the European Medicines Agency (EMA).
+      We exclude generics, biosimilars and medicines approved only by individual countries. Disease links are matches
+      based on the therapeutic areas listed by EMA.
     </p>
   </header>
 

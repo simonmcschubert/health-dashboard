@@ -43,10 +43,10 @@ const disease = (trials: TrialSummary | null, medicines: number | null): Disease
 test('sample data: nothing is known, so nothing is claimed', () => {
   const d = disease(null, null);
   assert.deepEqual(figures(d), { status: null, trials: null, byPhase: null, medicines: null });
-  assert.equal(statusLine(d), 'Trial and medicine figures arrive with the data pipeline.');
+  assert.equal(statusLine(d), 'Trial and medicine figures are unknown in this sample.');
 });
 
-test('status: medicines beat trials, and "none" means known to be none', () => {
+test('status: medicine matches beat trials, and "none" means no matches', () => {
   assert.equal(figures(disease(summary(0, 0), 0)).status, 'none');
   assert.equal(figures(disease(summary(3, 1), 0)).status, 'trials');
   assert.equal(figures(disease(summary(3, 1), 2)).status, 'medicines');
@@ -68,14 +68,14 @@ test('counts read naturally for zero, one and many', () => {
   assert.equal(trialsText(1234), '1,234 active trials');
   assert.equal(trialsUnit(1), 'active trial');
   assert.equal(trialsUnit(2), 'active trials');
-  assert.equal(medicinesText(1), '1 medicine');
-  assert.equal(medicinesText(3), '3 medicines');
+  assert.equal(medicinesText(1), '1 medicine matched in EMA data');
+  assert.equal(medicinesText(3), '3 medicines matched in EMA data');
 });
 
-test('the status line says what was found and what was not', () => {
-  assert.equal(statusLine(disease(summary(0, 0), 0)), 'No medicine approved in the EU yet. No active drug trials found.');
-  assert.equal(statusLine(disease(summary(1, 1), 1)), '1 medicine approved in the EU. 1 active drug trial.');
-  assert.equal(statusLine(disease(summary(30, 30, 4), 0)), 'No medicine approved in the EU yet. 30 active drug trials, 4 in phase 3.');
+test('the status line reports only what matched in EMA data, regardless of trial activity', () => {
+  assert.equal(statusLine(disease(summary(0, 0), 0)), 'We found no matching medicines in EMA data. No active drug trials found.');
+  assert.equal(statusLine(disease(summary(1, 1), 1)), '1 medicine matched in EMA data. 1 active drug trial.');
+  assert.equal(statusLine(disease(summary(30, 30, 4), 0)), 'We found no matching medicines in EMA data. 30 active drug trials, 4 in phase 3.');
 });
 
 test('the trial hint says whether the count covers narrower forms', () => {
@@ -86,6 +86,8 @@ test('the trial hint says whether the count covers narrower forms', () => {
 });
 
 test('search rows use the same status labels as the pages', () => {
+  assert.equal(STATUS_LABEL.none, 'No trial or medicine matches');
+  assert.equal(STATUS_LABEL.medicines, 'EMA medicine match');
   assert.deepEqual(
     SEARCH_STATUS.map((_, i) => searchStatusLabel(i as 0 | 1 | 2)),
     [STATUS_LABEL.none, STATUS_LABEL.trials, STATUS_LABEL.medicines],

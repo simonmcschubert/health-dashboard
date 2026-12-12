@@ -105,8 +105,18 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
     />
     <StatCard label="In phase 3" value={figure(f.byPhase?.[3] ?? null)} hint="the last step before approval" />
     <StatCard label="Recruiting now" value={figure(trials?.recruiting ?? null)} hint="open to new participants" />
-    <StatCard label="Medicines approved in the EU" value={figure(f.medicines)} hint="grouped by active substance" />
+    <StatCard label="Medicines matched in EMA data" value={figure(f.medicines)} hint="grouped by active substance" />
   </section>
+
+  {
+    f.medicines !== null && (
+      <p class="mt-3 max-w-3xl text-sm text-pretty text-muted-foreground">
+        We check European Medicines Agency (EMA) data for current EU-wide approvals for this disease and its more specific
+        forms. We can miss matches, and the data excludes medicines approved only by individual countries.{' '}
+        <a class="link" href="/about/#limits">What the data covers</a>.
+      </p>
+    )
+  }
 
   {
     trials && trials.total > 0 && (
@@ -175,11 +185,11 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
     medicines.length > 0 && (
       <section class="card mt-4 p-5 sm:p-6" aria-labelledby="medicines-heading">
         <h2 id="medicines-heading" class="font-semibold">
-          Medicines approved in the EU
+          Medicines matched in EMA data
         </h2>
         <p class="mt-1 text-sm text-muted-foreground">
-          Authorised through the European Medicines Agency, newest first. Grouped by active substance; brand names listed
-          below each.
+          These medicines have current EU-wide approval. We group them by active substance, newest first,
+          with brand names listed below each.
         </p>
         <MedicineList medicines={medicines} limit={60} />
       </section>
@@ -189,8 +199,7 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
   {
     f.status === 'none' && (
       <section class="card mt-4 p-5 text-sm text-muted-foreground sm:p-6">
-        No active drug trials or EU-approved medicines were found for this disease. That can mean research happens under
-        a broader or differently named condition. Check the related diseases below.
+        Trials and medicines may be listed under a broader condition or a different name. Try searching for a related disease.
       </section>
     )
   }

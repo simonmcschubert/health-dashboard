@@ -26,7 +26,7 @@ const { letter, diseases } = Astro.props;
 const heading = letter === '0-9' ? 'Diseases starting with a number or symbol' : `Diseases starting with ${letter}`;
 ---
 
-<Base title={heading} description={`${plural(diseases.length, 'disease')} starting with ${letter}, with active trials or EU-approved medicines.`}>
+<Base title={heading} description={`${plural(diseases.length, 'disease')} starting with ${letter}, with active trials, medicine matches in EMA data or a reviewed summary.`}>
   <header class="pt-12 sm:pt-16">
     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-muted-foreground">
       <a href="/diseases/" class="hover:text-foreground">Diseases</a>
@@ -49,9 +49,10 @@ const heading = letter === '0-9' ? 'Diseases starting with a number or symbol' :
             <a href={diseaseUrl(d.slug)} class="flex h-full flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-muted/40">
               <span class="font-medium">{d.name}</span>
               <span class="text-xs text-muted-foreground tabular-nums">
-                {f.status && STATUS_LABEL[f.status]}
-                {f.trials ? ` · ${trialsText(f.trials)}` : ''}
-                {f.medicines ? ` · ${medicinesText(f.medicines)}` : ''}
+                {f.status === 'none' && STATUS_LABEL.none}
+                {f.trials ? trialsText(f.trials) : ''}
+                {f.trials && f.medicines ? ' · ' : ''}
+                {f.medicines ? medicinesText(f.medicines) : ''}
               </span>
             </a>
           </li>

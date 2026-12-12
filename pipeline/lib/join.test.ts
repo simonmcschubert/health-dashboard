@@ -63,6 +63,7 @@ test('a disease page without matches says so with zero and an empty list, not nu
   assert.equal(hcv.trials!.total, 0);
   assert.deepEqual(hcv.trials!.list, []);
   assert.deepEqual(hcv.medicines, []);
+  assert.ok(hcv.sources.some((s) => s.url === 'https://www.ema.europa.eu/en/medicines/download-medicine-data'));
   assert.deepEqual(validateDataset(dataset), []);
   assert.deepEqual(validateSearch(search, dataset), []);
 });

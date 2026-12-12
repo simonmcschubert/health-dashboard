@@ -23,14 +23,13 @@ const areaList = areas();
   <section>
     <p class="inline-flex items-center gap-2 rounded-full border bg-progress-soft px-3 py-1 text-xs font-medium text-progress-ink">
       <span class="size-1.5 rounded-full bg-progress" aria-hidden="true"></span>
-      {totals.newMedicines12m === null ? 'Sample data' : `${num(totals.newMedicines12m)} new medicines in the EU in the last 12 months`}
+      {totals.newMedicines12m === null ? 'Sample data' : `${num(totals.newMedicines12m)} new medicines approved EU-wide in the last 12 months`}
     </p>
     <h1 class="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
       {SITE.tagline}
     </h1>
     <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">
-      See who is working on each disease, how far new treatments have come, and which medicines are already approved in the
-      EU. Built from open data, updated daily.
+      {SITE.description}
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a
@@ -58,9 +57,9 @@ const areaList = areas();
 
   <section aria-label="At a glance" class="mt-12 grid gap-4 sm:grid-cols-3">
     <StatCard
-      label="Diseases with an EU-approved medicine"
+      label="Diseases with a medicine match"
       value={figure(totals.withMedicines)}
-      hint="from European Medicines Agency data"
+      hint="direct matches in EMA data"
       href="/new-medicines/"
     />
     <StatCard
@@ -72,7 +71,7 @@ const areaList = areas();
     <StatCard
       label="New medicines in the last 12 months"
       value={figure(totals.newMedicines12m)}
-      hint="authorised in the EU, excluding generics"
+      hint="EU-wide approvals, excluding generics and biosimilars"
       href="/new-medicines/"
     />
   </section>
@@ -104,7 +103,7 @@ const areaList = areas();
     recentApprovals && recentApprovals.length > 0 && (
       <Section
         title="New medicines in the EU"
-        description="The latest medicines authorised by the European Commission on the advice of the European Medicines Agency."
+        description="The latest EU-wide approvals in EMA data, excluding generics and biosimilars."
         link={{ href: '/new-medicines/', label: `All ${num(recentApprovals.length)} from the last 12 months` }}
       >
         <ApprovalList approvals={recentApprovals.slice(0, 5)} />
