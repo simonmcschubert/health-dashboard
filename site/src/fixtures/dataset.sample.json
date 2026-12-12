@@ -15,6 +15,7 @@
       "rare": false,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "More than 95% of people treated with direct-acting antivirals for hepatitis C can be cured.",
         "prevention": "Safe injections and screening donated blood reduce the risk of infection. There is no effective vaccine.",
@@ -33,6 +34,7 @@
       "rare": false,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "Care focuses on easing symptoms and preventing complications. There is no specific treatment for measles.",
         "prevention": "Vaccination prevents measles. WHO recommends two doses for children.",
@@ -51,6 +53,7 @@
       "rare": true,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "Riluzole can slow the progression of ALS. There is no cure.",
         "prevention": null,
@@ -69,6 +72,7 @@
       "rare": true,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "There is no proven cure for smallpox in people.",
         "prevention": "Vaccination helped eradicate smallpox worldwide. Routine vaccination has stopped.",
@@ -87,6 +91,7 @@
       "rare": true,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "There is no cure for polio. Treatment can ease symptoms and improve mobility.",
         "prevention": "Vaccination can prevent polio. Several doses can protect a child for life.",
@@ -105,6 +110,7 @@
       "rare": true,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "Antibiotics can cure tuberculosis (TB). Drug-resistant TB may need different medicines.",
         "prevention": "Preventive treatment can stop a TB infection from developing into active disease.",
@@ -123,6 +129,7 @@
       "rare": false,
       "trials": null,
       "medicines": null,
+      "timeline": null,
       "curated": {
         "treatment": "Antiretroviral therapy controls HIV and helps the immune system recover. It cannot cure HIV.",
         "prevention": "Condoms and medicines taken before exposure (PrEP) can reduce the risk of getting HIV.",

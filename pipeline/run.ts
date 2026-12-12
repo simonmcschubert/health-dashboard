@@ -5,15 +5,18 @@
 //   npm run pipeline -- --max-pages 500  publish fewer disease pages
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fetchActiveTrials, normalizeStudy, type FetchedTrials, type Trial } from './lib/ctgov.ts';
+import { fetchTrials, normalizeStudy, timelineStudy, type FetchedTrials, type Trial } from './lib/ctgov.ts';
 import { parseEma } from './lib/ema.ts';
-import { joinData, type CuratedEntry } from './lib/join.ts';
+import { readHistory, writeHistory } from './lib/history.ts';
+import { validDate } from '../contract/timeline.ts';
+import { joinData, minusDays, type CuratedEntry } from './lib/join.ts';
 import { parseMeshAscii } from './lib/mesh.ts';
 import { humanDiseases, parseObo } from './lib/mondo.ts';
 import { validateDataset, validateSearch } from '../contract/validate.ts';
 
 const RAW = 'data/raw';
 const OUT = 'data/site';
+const HISTORY = 'data/history.jsonl';
 const MESH_YEAR = '2025';
 
 const SOURCES = {
@@ -31,7 +34,7 @@ function args(argv: string[]) {
   const maxPages = Number(value('--max-pages') ?? 18_000);
   const today = value('--today') ?? new Date().toISOString().slice(0, 10);
   if (!Number.isInteger(maxPages) || maxPages < 1) throw new Error('--max-pages must be a positive whole number');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error('--today must be YYYY-MM-DD');
+  if (!validDate(today)) throw new Error('--today must be YYYY-MM-DD');
   return { offline: argv.includes('--offline'), maxPages, today };
 }
 
@@ -66,9 +69,13 @@ async function main() {
   mkdirSync(RAW, { recursive: true });
   mkdirSync(OUT, { recursive: true });
 
+  const previous = existsSync(HISTORY) ? readHistory(readFileSync(HISTORY, 'utf8'), today) : undefined;
+  log(previous ? `using timeline snapshot from ${previous.asOf}` : 'starting a timeline baseline');
+
   if (!offline) {
     for (const source of Object.values(SOURCES)) await download(source.url, join(RAW, source.file));
-    const fetched = await fetchActiveTrials(log);
+    const since = minusDays(today, 365);
+    const fetched = await fetchTrials(previous && previous.asOf < since ? previous.asOf : since, log);
     writeAtomic(join(RAW, TRIALS_FILE), JSON.stringify(fetched));
   }
 
@@ -88,9 +95,17 @@ async function main() {
   const trials = fetched.studies.map(normalizeStudy).filter((t): t is Trial => t !== null);
   log(`ClinicalTrials.gov ${fetched.dataTimestamp}: ${trials.length} active drug trials`);
 
+  if (!fetched.postings) log('Older offline cache: run online for registrations and posted results.');
+  const studyIndex = new Map([...fetched.studies, ...(fetched.postings ?? [])].map((s) => {
+    const study = timelineStudy(s);
+    return [study.nct, study];
+  }));
+
   const curated = JSON.parse(readFileSync('pipeline/curated.json', 'utf8')) as CuratedEntry[];
 
-  const { dataset, search, report } = joinData({
+  const { dataset, search, report, history } = joinData({
+    previous,
+    timelineStudies: [...studyIndex.values()],
     diseases,
     mesh,
     medicines,
@@ -111,10 +126,14 @@ async function main() {
   const searchErrors = validateSearch(search, dataset);
   if (searchErrors.length > 0) throw new Error(`Search rows are invalid:\n- ${searchErrors.slice(0, 20).join('\n- ')}`);
 
+  if (!history.observations.length) throw new Error('Empty timeline snapshot');
   writeAtomic(join(OUT, 'dataset.json'), JSON.stringify(dataset));
   writeAtomic(join(OUT, 'search.json'), JSON.stringify(search));
   // Not published: a record of what did not match, for improving the matching.
   writeAtomic(join('data', 'report.json'), JSON.stringify(report, null, 2));
+
+  writeAtomic(HISTORY, writeHistory(history));
+  log(`retained ${history.observations.length} timeline events`);
 
   const t = dataset.totals;
   log(`trials matched to a disease: ${report.trialsMatched} of ${trials.length}`);

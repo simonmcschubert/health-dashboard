@@ -22,6 +22,7 @@ const trials = {
       sponsor: 'Sponsor',
       sponsorKind: 'industry',
       start: '2025-03',
+      startType: 'unknown',
       interventions: ['x'],
     },
   ],
@@ -48,6 +49,7 @@ const disease = (overrides: Record<string, unknown> = {}) => ({
   rare: false,
   trials: noTrials,
   medicines: [],
+  timeline: [],
   curated: null,
   broader: [],
   narrower: [],
@@ -86,7 +88,7 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
     totals: { withMedicines: null, withTrials: null, activeTrials: null, trialsByPhase: null, newMedicines12m: null },
     germanBurden2017: null,
     recentApprovals: null,
-    diseases: [disease({ trials: null, medicines: null })],
+    diseases: [disease({ trials: null, medicines: null, timeline: null })],
     ...overrides,
   });
 

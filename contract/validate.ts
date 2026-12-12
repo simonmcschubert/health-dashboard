@@ -3,6 +3,7 @@
 // loads (pipeline output or the sample fixture), so neither side trusts a cast.
 // Every figure shown on the site must trace back to a named source, and a
 // figure that is not known stays null instead of being invented.
+import { eventKey, validEvent } from './timeline.ts';
 import type { Dataset, SponsorKind, TrialRef } from './types.ts';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -65,6 +66,7 @@ function checkTrials(t: unknown, fail: Fail) {
       !isText(ref.sponsor) ||
       !SPONSOR_KINDS.includes(ref.sponsorKind) ||
       (ref.start !== null && !PARTIAL_DATE.test(ref.start ?? '')) ||
+      !['actual', 'estimated', 'unknown'].includes(ref.startType) ||
       !isTextList(ref.interventions)
     ) {
       fail(`listed trial ${ref.nct} needs a title, phase, status, sponsor, start date or null, and interventions`);
@@ -105,6 +107,19 @@ function checkBurden(rows: unknown, pages: Set<string>, fail: Fail) {
     if (dalys > previous) fail('burden causes must be ranked by descending DALYs');
     previous = dalys;
     if (diseaseSlug !== undefined && !pages.has(diseaseSlug)) fail(`RKI ${row.rkiId} links to a missing page`);
+  }
+}
+
+function checkTimeline(events: unknown, today: string, fail: Fail) {
+  if (!Array.isArray(events)) return fail('timeline must be a list or null');
+  const seen = new Set<string>();
+  let previous = today;
+  for (const event of events) {
+    if (!validEvent(event, today)) return fail('timeline needs valid source and observation dates, titles and source IDs');
+    const key = eventKey(event);
+    if (seen.has(key) || event.date > previous) return fail('timeline must be newest first without duplicate events');
+    previous = event.date;
+    seen.add(key);
   }
 }
 
@@ -176,6 +191,7 @@ export function validateDataset(data: unknown): string[] {
     checkLinks(d.narrower, pages, fail, 'narrower');
     if (known(d.trials, 'trials', fail)) checkTrials(d.trials, fail);
     if (known(d.medicines, 'medicines', fail)) checkMedicines(d.medicines, fail);
+    if (known(d.timeline, 'timeline', fail)) checkTimeline(d.timeline, generatedAt, fail);
     if (d.curated !== null) {
       const c = isObject(d.curated) ? d.curated : {};
       for (const field of ['treatment', 'prevention']) {

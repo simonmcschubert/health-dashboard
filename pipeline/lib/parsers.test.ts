@@ -49,6 +49,7 @@ test('parses human medicines that ever held an EU authorisation, marking the cur
   );
   assert.deepEqual(medicines[0], {
     name: 'Epclusa',
+    product: 'EMEA/H/C/000001',
     substance: 'sofosbuvir;velpatasvir',
     areas: ['Hepatitis C, Chronic'],
     authorisedOn: '2016-07-06',
@@ -73,6 +74,7 @@ test('normalises a ClinicalTrials.gov study', () => {
     sponsor: 'Acme Pharma',
     sponsorKind: 'industry',
     start: '2025-03',
+    startType: 'unknown',
     interventions: ['Drug X'],
     conditions: ['Hepatitis C'],
     meshIds: ['D006526'],

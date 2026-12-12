@@ -67,6 +67,7 @@ export const EMA = {
       category: 'Human',
       medicine_status: 'Authorised',
       name_of_medicine: 'Epclusa',
+      ema_product_number: 'EMEA/H/C/000001',
       active_substance: 'sofosbuvir;velpatasvir',
       therapeutic_area_mesh: 'Hepatitis C, Chronic',
       marketing_authorisation_date: '06/07/2016',

@@ -9,11 +9,13 @@ import type {
   MedicineGroup,
   SearchRow,
   Source,
+  TimelineEvent,
   TrialRef,
   TrialSummary,
 } from '../../contract/types.ts';
 import { germanBurden } from './burden.ts';
-import type { Trial } from './ctgov.ts';
+import { observe, timeline, type History } from './history.ts';
+import type { TimelineStudy, Trial } from './ctgov.ts';
 import type { Medicine } from './ema.ts';
 import { createMatcher } from './match.ts';
 import { planPages } from './pages.ts';
@@ -30,6 +32,8 @@ export interface JoinInput {
   mesh: MeshIndex;
   medicines: Medicine[];
   trials: Trial[];
+  timelineStudies?: TimelineStudy[];
+  previous?: History;
   curated: CuratedEntry[];
   /** ISO date treated as "today", so output is reproducible. */
   today: string;
@@ -42,6 +46,7 @@ export interface JoinInput {
 
 export interface JoinOutput {
   dataset: Dataset;
+  history: History;
   search: SearchRow[];
   report: { unmatchedAreas: string[]; trialsMatched: number; medicinesMatched: number };
 }
@@ -138,7 +143,7 @@ function groupMedicines(medicines: Medicine[]): MedicineGroup[] {
     .sort((a, b) => b.firstAuthorised.localeCompare(a.firstAuthorised) || a.substance.localeCompare(b.substance));
 }
 
-function minusDays(iso: string, days: number): string {
+export function minusDays(iso: string, days: number): string {
   const date = new Date(`${iso}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() - days);
   return date.toISOString().slice(0, 10);
@@ -199,6 +204,14 @@ export function joinData(input: JoinInput): JoinOutput {
   };
   for (const [id, list] of trialsByDisease) addAll(rollTrials, id, list);
   for (const [id, list] of medicinesByDisease) addAll(rollMedicines, id, list);
+
+  const history = observe(input.previous, input.timelineStudies ?? [], medicines, match, today, versions);
+  const directEvents = new Map<string, TimelineEvent[]>();
+  for (const { event, diseases } of history.observations) {
+    for (const id of diseases) push(directEvents, id, event);
+  }
+  const rollEvents = new Map<string, Set<TimelineEvent>>();
+  for (const [id, list] of directEvents) addAll(rollEvents, id, list);
 
   const plan = planPages(
     diseases,
@@ -279,6 +292,7 @@ export function joinData(input: JoinInput): JoinOutput {
       // Every figure is known here: no matches means a total of 0 or an empty list, never null.
       trials: summariseTrials(diseaseTrials ?? [], trialsByDisease.get(d.id) ?? [], listSize),
       medicines: groupMedicines(diseaseMedicines ?? []),
+      timeline: timeline(rollEvents.get(d.id)),
       curated: c ? { treatment: c.treatment, prevention: c.prevention, sources: c.sources } : null,
       broader: broaderLinks(d, diseaseTrials ?? [], diseaseMedicines ?? []),
       narrower: pageLinks(children.get(d.id) ?? []).map(({ page }) => page),
@@ -343,6 +357,7 @@ export function joinData(input: JoinInput): JoinOutput {
   };
   return {
     dataset,
+    history,
     search,
     report: { unmatchedAreas: match.unmatchedAreas(), trialsMatched, medicinesMatched },
   };
