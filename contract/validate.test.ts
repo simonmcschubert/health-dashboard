@@ -184,6 +184,19 @@ test('the page count in the totals matches the diseases', () => {
   assert.match(validateDataset(dataset({ totals: { diseasePages: 2 } })).join(), /diseasePages must equal/);
 });
 
+test('related evidence needs a count and linked examples and cannot appear in the sample', () => {
+  const parent = { slug: 'parent', name: 'Parent' };
+  const examples = [{ label: 'X', url: 'https://ema.europa.eu/x' }];
+  const related = { ...parent, relatedMedicines: { count: 0, examples }, relatedTrials: { count: 1, examples: [] } };
+  const errors = validateDataset(dataset({ diseases: [disease(parent), disease({ broader: [related] })] })).join();
+  assert.match(errors, /relatedMedicines needs a positive count/);
+  assert.match(errors, /relatedTrials needs at least one source/);
+  const unknown = { trials: null, medicines: null };
+  const broader = [{ ...parent, relatedMedicines: { count: 1, examples } }];
+  const sample = sampleDataset({ diseases: [disease({ ...parent, ...unknown }), disease({ broader, ...unknown })] });
+  assert.match(validateDataset(sample).join(), /relatedMedicines must be absent in sample data/);
+});
+
 test('search rows must lead to pages and cover every page', () => {
   const data = dataset({ diseases: [disease(), disease({ id: 'MONDO:0000002', slug: 'other' })] }) as unknown as Dataset;
   const rows: SearchRow[] = [

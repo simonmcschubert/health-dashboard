@@ -141,6 +141,19 @@ export function validateDataset(data: unknown): string[] {
     if (!isBool(d.rare)) fail('"rare" must be true or false');
     checkSources(d.sources, fail, 'disease');
     checkLinks(d.broader, pages, fail, 'broader');
+    if (Array.isArray(d.broader)) {
+      for (const parent of d.broader) {
+        for (const key of ['relatedMedicines', 'relatedTrials']) {
+          const matches = parent?.[key];
+          if (matches === undefined) continue;
+          if (sample) fail(`${key} must be absent in sample data`);
+          if (!isCount(matches?.count) || matches.count < 1 || matches.count < matches.examples?.length) {
+            fail(`${key} needs a positive count covering its examples`);
+          }
+          checkSources(matches?.examples, fail, key);
+        }
+      }
+    }
     checkLinks(d.narrower, pages, fail, 'narrower');
     if (known(d.trials, 'trials', fail)) checkTrials(d.trials, fail);
     if (known(d.medicines, 'medicines', fail)) checkMedicines(d.medicines, fail);
