@@ -274,3 +274,25 @@ test('an unreadable or newer snapshot must not silently become a new baseline', 
   assert.throws(() => readHistory(text, '2026-11-06'), /newer/);
   assert.throws(() => readHistory(text.replace('2016-07-06', '2016-02-30'), '2026-11-07'), /Invalid or duplicate/);
 });
+
+test('a corrected study retracts invalid milestones without erasing their first observation', () => {
+  const reported = timelineStudy({
+    ...study({ statusModule: {
+      startDateStruct: { type: 'ACTUAL', date: '2025-01-02' },
+      resultsFirstPostDateStruct: { type: 'ACTUAL', date: '2026-03-01' },
+    } }),
+    hasResults: true,
+  });
+  const first = run({ timelineStudies: [reported] });
+  const corrected = timelineStudy({
+    ...study({ statusModule: { startDateStruct: { type: 'ESTIMATED', date: '2025-01-02' } } }),
+    hasResults: false,
+  });
+  const second = run({ previous: first.history, timelineStudies: [corrected], today: '2026-11-08' });
+  assert.ok(second.dataset.diseases.every((d) => d.timeline!.every((e) => e.kind === 'approval')));
+  const previous = readHistory(writeHistory(second.history), '2026-11-09');
+  const absent = run({ previous, today: '2026-11-09' });
+  assert.ok(absent.dataset.diseases.every((d) => d.timeline!.every((e) => e.kind === 'approval')));
+  const confirmed = run({ previous, timelineStudies: [reported], today: '2026-11-10' });
+  assert.deepEqual(confirmed.history.observations, first.history.observations);
+});

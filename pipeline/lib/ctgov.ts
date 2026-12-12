@@ -23,7 +23,7 @@ const FIELDS = [
 
 // A second, smaller query covers recent postings at every status, including
 // completed and terminated studies. It never feeds the active trial counts.
-export function studiesUrl(pageToken?: string, postedSince?: string): string {
+export function studiesUrl(pageToken?: string, postedSince?: string, updatedSince?: string): string {
   const params = new URLSearchParams({
     format: 'json',
     pageSize: '1000',
@@ -34,8 +34,9 @@ export function studiesUrl(pageToken?: string, postedSince?: string): string {
   });
   if (postedSince) {
     const range = `RANGE[${postedSince}, MAX]`;
-    params.set('filter.advanced', params.get('filter.advanced') +
-      ` AND (AREA[StudyFirstPostDate]${range} OR AREA[ResultsFirstPostDate]${range})`);
+    const filters = [`AREA[StudyFirstPostDate]${range}`, `AREA[ResultsFirstPostDate]${range}`];
+    if (updatedSince) filters.push(`AREA[LastUpdatePostDate]RANGE[${updatedSince}, MAX]`);
+    params.set('filter.advanced', params.get('filter.advanced') + ` AND (${filters.join(' OR ')})`);
   } else {
     params.set('filter.overallStatus', ACTIVE_STATUSES.join(','));
   }
@@ -82,21 +83,23 @@ function conditions(study: Json) {
 }
 
 export interface TimelineStudy extends Pick<Trial, 'nct' | 'title' | 'conditions' | 'meshIds'> {
-  registration?: string;
-  start?: string;
-  results?: string;
+  // Null retracts a previously reported event. Absent fields (older caches)
+  // supply no new evidence.
+  registration?: string | null;
+  start?: string | null;
+  results?: string | null;
 }
 
 /** Never use a submission date, completion date or estimated start as a milestone. */
 export function timelineStudy(study: Json): TimelineStudy {
   const { identificationModule: id, statusModule: status } = study.protocolSection;
-  const actual = (field?: Json) => field?.type === 'ACTUAL' ? field.date : undefined;
+  const actual = (field?: Json) => field?.type === 'ACTUAL' ? field.date : field ? null : undefined;
   return {
     nct: id.nctId,
     title: id.briefTitle?.trim() || id.nctId,
     registration: actual(status?.studyFirstPostDateStruct),
     start: actual(status?.startDateStruct),
-    results: study.hasResults === true ? actual(status?.resultsFirstPostDateStruct) : undefined,
+    results: study.hasResults === false ? null : study.hasResults === true ? actual(status?.resultsFirstPostDateStruct) : undefined,
     ...conditions(study),
   };
 }
@@ -154,22 +157,22 @@ async function getJson(url: string, attempts = 4): Promise<Json> {
   }
 }
 
-async function fetchPages(log: (message: string) => void, postedSince?: string): Promise<Json[]> {
+async function fetchPages(log: (message: string) => void, postedSince?: string, updatedSince?: string): Promise<Json[]> {
   const studies: Json[] = [];
   let token: string | undefined;
   do {
-    const page = await getJson(studiesUrl(token, postedSince));
+    const page = await getJson(studiesUrl(token, postedSince, updatedSince));
     if (!Array.isArray(page.studies) || !page.studies.length) throw new Error('Empty ClinicalTrials.gov page');
     studies.push(...page.studies);
     token = page.nextPageToken;
-    log(`ClinicalTrials.gov: ${studies.length} ${postedSince ? 'recent postings' : 'active studies'}`);
+    log(`ClinicalTrials.gov: ${studies.length} ${postedSince ? 'recent postings or updates' : 'active studies'}`);
   } while (token);
   return studies;
 }
 
-export async function fetchTrials(since: string, log: (message: string) => void): Promise<FetchedTrials> {
+export async function fetchTrials(since: string, updatedSince: string | undefined, log: (message: string) => void): Promise<FetchedTrials> {
   const version = await getJson('https://clinicaltrials.gov/api/v2/version');
   const studies = await fetchPages(log);
-  const postings = await fetchPages(log, since);
+  const postings = await fetchPages(log, since, updatedSince);
   return { dataTimestamp: version.dataTimestamp ?? null, studies, postings };
 }

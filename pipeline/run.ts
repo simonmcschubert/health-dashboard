@@ -74,8 +74,10 @@ async function main() {
 
   if (!offline) {
     for (const source of Object.values(SOURCES)) await download(source.url, join(RAW, source.file));
-    const since = minusDays(today, 365);
-    const fetched = await fetchTrials(previous && previous.asOf < since ? previous.asOf : since, log);
+    // Overlap by a week to cover registry refresh delays. Updates include
+    // older completed studies even when their first posting is out of range.
+    const updatedSince = previous && minusDays(previous.asOf, 7);
+    const fetched = await fetchTrials(minusDays(today, 365), updatedSince, log);
     writeAtomic(join(RAW, TRIALS_FILE), JSON.stringify(fetched));
   }
 

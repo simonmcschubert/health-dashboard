@@ -207,7 +207,8 @@ export function joinData(input: JoinInput): JoinOutput {
 
   const history = observe(input.previous, input.timelineStudies ?? [], medicines, match, today, versions);
   const directEvents = new Map<string, TimelineEvent[]>();
-  for (const { event, diseases } of history.observations) {
+  for (const { event, diseases, retracted } of history.observations) {
+    if (retracted) continue;
     for (const id of diseases) push(directEvents, id, event);
   }
   const rollEvents = new Map<string, Set<TimelineEvent>>();

@@ -128,8 +128,14 @@ test('only actual dates count, and results need both a first posting and posted 
   });
   assert.equal(normalizeStudy(source)?.startType, 'estimated');
   assert.equal(timelineStudy(source).registration, '2024-12-01');
-  assert.equal(timelineStudy(source).start, undefined);
+  assert.equal(timelineStudy(source).start, null);
   assert.equal(timelineStudy(source).results, undefined);
   assert.equal(timelineStudy({ ...source, hasResults: true }).results, '2026-03-01');
   assert.equal(timelineStudy({ ...study(), hasResults: true }).results, undefined);
+});
+
+test('later runs refresh corrections to completed studies outside the first posting window', () => {
+  const params = new URL(studiesUrl(undefined, '2025-11-07', '2026-10-30')).searchParams;
+  assert.match(params.get('filter.advanced')!, /OR AREA\[LastUpdatePostDate\]RANGE\[2026-10-30, MAX\]/);
+  assert.equal(params.has('filter.overallStatus'), false);
 });

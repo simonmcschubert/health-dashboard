@@ -9,6 +9,7 @@ import type { DiseaseMatcher } from './match.ts';
 interface Observation {
   event: TimelineEvent;
   diseases: string[];
+  retracted?: true;
 }
 
 export interface History {
@@ -27,13 +28,13 @@ export function readHistory(text: string, today: string): History {
   }
   const seen = new Set<string>();
   const observations = lines.map((line): Observation => {
-    const { event, diseases } = JSON.parse(line);
-    if (!validEvent(event, asOf) || seen.has(eventKey(event)) ||
+    const { event, diseases, retracted } = JSON.parse(line);
+    if (!validEvent(event, asOf) || seen.has(eventKey(event)) || (retracted !== undefined && retracted !== true) ||
         !Array.isArray(diseases) || !diseases.length || !diseases.every((id) => /^MONDO:\d{7}$/.test(id))) {
       throw new Error('Invalid or duplicate timeline observation');
     }
     seen.add(eventKey(event));
-    return { event, diseases };
+    return retracted ? { event, diseases, retracted } : { event, diseases };
   });
   return { asOf, versions, observations };
 }
@@ -64,7 +65,13 @@ export function observe(
     const diseases = match.trial(study);
     for (const kind of ['registration', 'start', 'results'] as const) {
       const date = study[kind];
-      if (date) record({ kind, date, title: study.title, nct: study.nct, firstSeen: today }, diseases);
+      if (date === null || (date && date > today)) {
+        const key = kind + ':' + study.nct;
+        const old = rows.get(key);
+        if (old) rows.set(key, { ...old, retracted: true });
+      } else if (date) {
+        record({ kind, date, title: study.title, nct: study.nct, firstSeen: today }, diseases);
+      }
     }
   }
   for (const m of medicines) {
