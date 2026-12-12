@@ -88,6 +88,35 @@ test('search covers every disease and points page-less ones to the nearest page'
   }
 });
 
+test('common abbreviations and alternate names are search terms only', () => {
+  const cases = [
+    ['MONDO:0004976', 'amyotrophic lateral sclerosis', 'ALS', "Lou Gehrig's disease"],
+    ['MONDO:0005002', 'chronic obstructive pulmonary disease', 'COPD'],
+    ['MONDO:0005146', 'post-traumatic stress disorder', 'PTSD', 'posttraumatic stress disorder'],
+    ['MONDO:0005301', 'multiple sclerosis', 'MS'],
+    ['MONDO:0005404', 'myalgic encephalomeyelitis/chronic fatigue syndrome', 'ME/CFS', 'myalgic encephalomyelitis'],
+    ['MONDO:0007743', 'attention deficit-hyperactivity disorder', 'ADHD', 'attention-deficit/hyperactivity disorder'],
+    ['MONDO:0008487', 'polycystic ovary syndrome', 'PCOS', 'polycystic ovarian syndrome'],
+    ['MONDO:0018076', 'tuberculosis', 'TB'],
+  ];
+  const base = parseObo(OBO).terms.get('MONDO:0000100')!;
+  const diseases = cases.map(([id, name]) => ({ ...base, id, name, exactSynonyms: ['first name', 'second name'] }));
+  const abbreviations = cases.map(([, , abbreviation]) => abbreviation);
+  const { search, report } = run({
+    diseases,
+    curated: [],
+    trials: [{ ...normalizeStudy(study())!, meshIds: [], conditions: abbreviations }],
+    medicines: [{ ...parseEma(EMA)[0], areas: abbreviations }],
+  });
+  assert.equal(report.trialsMatched, 0);
+  assert.equal(report.medicinesMatched, 0);
+  for (const [, name, ...aliases] of cases) {
+    const row = search.find(([label]) => label.toLowerCase() === name)!;
+    for (const term of ['first name', 'second name', ...aliases]) assert.ok(row[3].includes(term), term);
+  }
+  assert.ok(!search.some((row) => row[3].includes('COLD')));
+});
+
 test('lists new medicines from the last 12 months only', () => {
   assert.equal(run().dataset.recentApprovals!.length, 0); // Epclusa is from 2016
   const { dataset } = run({ today: '2016-12-01' });
