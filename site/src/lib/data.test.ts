@@ -19,6 +19,7 @@ const dataset = {
     newMedicines12m: 0,
   },
   recentApprovals: [],
+  germanBurden2017: [{ rkiId: 1, cause: 'Example', dalys: 3, lower: 2, upper: 4 }],
   diseases: [
     {
       id: 'MONDO:0000001',

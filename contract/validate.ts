@@ -89,6 +89,25 @@ function checkMedicines(medicines: unknown, fail: Fail) {
   }
 }
 
+function checkBurden(rows: unknown, pages: Set<string>, fail: Fail) {
+  if (!Array.isArray(rows) || !rows.length) return fail('germanBurden2017 needs a non-empty ranking');
+  const seen = new Set<number>();
+  let previous = Infinity;
+  for (const row of rows) {
+    if (!isObject(row) || !isCount(row.rkiId) || seen.has(row.rkiId) || !isText(row.cause)) {
+      return fail('each burden cause needs a unique RKI ID and name');
+    }
+    seen.add(row.rkiId);
+    const { lower, dalys, upper, diseaseSlug } = row;
+    if (![lower, dalys, upper].every(Number.isFinite) || lower < 0 || lower > dalys || dalys > upper) {
+      fail(`RKI ${row.rkiId} needs DALYs within a non-negative uncertainty interval`);
+    }
+    if (dalys > previous) fail('burden causes must be ranked by descending DALYs');
+    previous = dalys;
+    if (diseaseSlug !== undefined && !pages.has(diseaseSlug)) fail(`RKI ${row.rkiId} links to a missing page`);
+  }
+}
+
 export function validateDataset(data: unknown): string[] {
   const errors: string[] = [];
   if (!isObject(data)) return ['dataset is not an object'];
@@ -153,6 +172,7 @@ export function validateDataset(data: unknown): string[] {
     }
   });
 
+  if (known(data.germanBurden2017, 'germanBurden2017')) checkBurden(data.germanBurden2017, pages, (message) => errors.push(message));
   if (known(recentApprovals, 'recentApprovals')) {
     if (!Array.isArray(recentApprovals)) errors.push('"recentApprovals" must be an array or null');
     else {

@@ -11,6 +11,7 @@ import type {
   TrialRef,
   TrialSummary,
 } from '../../contract/types.ts';
+import { germanBurden } from './burden.ts';
 import type { Trial } from './ctgov.ts';
 import type { Medicine } from './ema.ts';
 import { createMatcher } from './match.ts';
@@ -295,6 +296,7 @@ export function joinData(input: JoinInput): JoinOutput {
       newMedicines12m: recentApprovals.length,
     },
     diseases: pages,
+    germanBurden2017: germanBurden(link),
     recentApprovals,
   };
   return {

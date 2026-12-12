@@ -72,6 +72,7 @@ const dataset = ({ totals, ...overrides }: Record<string, any> = {}) => {
       newMedicines12m: 0,
       ...totals,
     },
+    germanBurden2017: [{ rkiId: 1, cause: 'Example', dalys: 3, lower: 2, upper: 4 }],
     recentApprovals: [],
     ...overrides,
     diseases,
@@ -83,6 +84,7 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
   dataset({
     sample: true,
     totals: { withMedicines: null, withTrials: null, activeTrials: null, trialsByPhase: null, newMedicines12m: null },
+    germanBurden2017: null,
     recentApprovals: null,
     diseases: [disease({ trials: null, medicines: null })],
     ...overrides,
@@ -107,6 +109,19 @@ test('a complete pipeline-style dataset is valid, including diseases with no tri
   assert.deepEqual(validateDataset(dataset({ diseases: [disease({ trials, medicines })] })), []);
   assert.deepEqual(validateDataset(dataset()), []);
   assert.deepEqual(validateDataset(sampleDataset()), []);
+});
+
+test('requires a valid burden ranking only in pipeline data', () => {
+  const row = { rkiId: 2, cause: 'Example', dalys: 3, lower: 2, upper: 4 };
+  const errors = (germanBurden2017: unknown) => validateDataset(dataset({ germanBurden2017 })).join();
+  assert.match(validateDataset(sampleDataset({ germanBurden2017: [row] })).join(), /must be null/);
+  assert.match(errors(null), /must be known/);
+  assert.match(errors([]), /non-empty ranking/);
+  assert.match(errors([row, row]), /unique RKI ID/);
+  assert.match(errors([{ ...row, dalys: null }]), /uncertainty interval/);
+  assert.match(errors([{ ...row, lower: 4 }]), /uncertainty interval/);
+  assert.match(errors([row, { ...row, rkiId: 3, dalys: 4 }]), /descending/);
+  assert.match(errors([{ ...row, diseaseSlug: 'missing' }]), /missing page/);
 });
 
 test('every disease and curated entry needs a source', () => {

@@ -9,6 +9,7 @@ The goal is hope backed by evidence. Each page makes its point in five seconds a
 ## What it covers
 
 - **23,000+ human diseases** from the Mondo Disease Ontology, all searchable.
+- **[Healthy years lost in Germany](docs/burden.md)** in 2017 for 19 selected causes, from the Robert Koch Institute.
 - **~31,600 active drug trials** (phases 1–3) from ClinicalTrials.gov, matched to diseases through MeSH terms.
 - **EU-wide approvals** from the [European Medicines Agency](https://www.ema.europa.eu/en/medicines), including a feed of new medicines from the last 12 months. National-only approvals are missing, and disease matching can miss medicines.
 - **Treatment and prevention** assessed separately for selected diseases using WHO and NHS sources. Cure percentages include the treatment and patient group they apply to.
@@ -41,7 +42,8 @@ Without `npm run pipeline` the site builds from a small sample fixture and shows
 Mondo (diseases) ──┐
 MeSH (vocabulary) ─┤                   ┌ data/site/dataset.json ┐
 EMA (medicines) ───┼─ pipeline/run.ts ─┤                        ├─ Astro ─ site/dist/ ─ Cloudflare
-ClinicalTrials.gov ┘                   └ data/site/search.json ─┘
+ClinicalTrials.gov ┤                   └ data/site/search.json ─┘
+RKI (2017 extract) ┘
 ```
 
 Details, sources and limitations are on the site's About page (`site/src/pages/about.astro`).

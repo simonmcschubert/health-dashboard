@@ -63,6 +63,11 @@ const toc = [
               {sourceVersions.mesh && ` ${sourceVersions.mesh}`}: the shared vocabulary used to connect trials and medicines to
               diseases.
             </li>
+            <li>
+              The Robert Koch Institute’s <a class="link" href="https://doi.org/10.5281/zenodo.14750006">BURDEN 2020 study</a> provides
+              a fixed snapshot of <a class="link" href="/burden/">healthy years lost in Germany in 2017</a> for selected causes.
+              We link causes to disease pages only after checking the Mondo match.
+            </li>
             <li>Reviewed summaries cite their source on each page, mostly WHO fact sheets and the NHS.</li>
           </ul>
           <p>The data is rebuilt every day. Every page lists its sources.</p>
@@ -136,6 +141,10 @@ const toc = [
             <li>Trial data from ClinicalTrials.gov, U.S. National Library of Medicine.</li>
             <li>Medicine data from the European Medicines Agency, reproduced with acknowledgement of the source.</li>
             <li>MeSH from the U.S. National Library of Medicine.</li>
+            <li>
+              German disease burden estimates from the Robert Koch Institute, translated and ranked
+              under <a class="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+            </li>
             <li>
               The site’s code is public on <a class="link" href={SITE.repo}>GitHub</a>, and its compiled data is published on
               this site. No licence has been chosen yet, so all rights are reserved for now.
