@@ -132,7 +132,8 @@ async function main() {
   // Not published: a record of what did not match, for improving the matching.
   writeAtomic(join('data', 'report.json'), JSON.stringify(report, null, 2));
 
-  writeAtomic(HISTORY, writeHistory(history));
+  // Replaying older downloads must not replace a newer snapshot.
+  if (!offline || !previous) writeAtomic(HISTORY, writeHistory(history));
   log(`retained ${history.observations.length} timeline events`);
 
   const t = dataset.totals;

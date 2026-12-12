@@ -48,6 +48,16 @@ RKI (2017 extract) ┘
 
 Details, sources and limitations are on the site's About page (`site/src/pages/about.astro`).
 
+## Disease timelines
+
+The first run records a baseline from all active trials, current EMA products and a second ClinicalTrials.gov query for records or results first posted in the past 365 days at **any** status. A longer gap extends that query back to the last snapshot. Both queries use the same phase, study type and intervention filters. Only actual dates qualify. The registry posting date differs from a trial start or journal publication. EMA dates apply to products and can predate approval for a particular use.
+
+`data/history.jsonl` holds a dated header with source versions and one line per matched event. The key is the NCT number and event kind, or the EMA product number. Each event keeps its first observation date even after source corrections. A missing record stays in history without implying an outcome. Direct Mondo IDs are stored before roll-up and page limits. Pages show up to three events per kind. History does not affect current counts or page selection.
+
+The daily workflow reads the latest snapshot on the `timeline-history` branch. The first validated main run creates that branch. Only the separate writer on main has write access. It commits just the new snapshot on top of the exact revision read by the build. Git retains past versions and rejects competing updates. A missing file on an existing branch, malformed history or a snapshot newer than the build stops the run. Inspect the previous commit if recovery is needed. The short-lived workflow artifact only transfers the file between jobs.
+
+Local runs use the local snapshot. To start from the published history in a fresh checkout, run `git fetch --depth=1 origin timeline-history`, then `mkdir -p data` and `git show FETCH_HEAD:history.jsonl > data/history.jsonl` before the pipeline. `--offline` reuses both queries in `data/raw/ctgov-studies.json` and leaves an existing snapshot untouched. Refresh pre-timeline downloads once for registration and results dates. No raw downloads or snapshots ship as static assets.
+
 ## Deploying
 
 `.github/workflows/data.yml` rebuilds the site every day. It deploys to Cloudflare Workers static assets (free plan) once these exist in the GitHub repo settings:

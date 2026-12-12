@@ -3,10 +3,10 @@ import type { TimelineEvent } from './types.ts';
 /** Preserve the registry's precision. Only a start may omit the day or month. */
 export function validDate(value: unknown, partial = false): value is string {
   if (typeof value !== 'string') return false;
-  const iso = partial && /^\d{4}(-\d{2})?$/.test(value) ? value + '-01-01'.slice(value.length - 4) : value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
-  const date = new Date(iso);
-  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso);
+  if (partial && /^\d{4}(-\d{2})?$/.test(value)) return validDate(value + (value.length === 4 ? '-01-01' : '-01'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 export function eventKey(event: TimelineEvent): string {
@@ -14,9 +14,9 @@ export function eventKey(event: TimelineEvent): string {
 }
 
 export function validEvent(event: any, today: string): event is TimelineEvent {
-  if (!validDate(event?.date, event?.kind === 'start') || event.date > today ||
-      !validDate(event.firstSeen) || event.firstSeen > today ||
-      typeof event.title !== 'string' || !event.title.trim()) return false;
+  if (!validDate(event?.date, event?.kind === 'start') || event.date > today) return false;
+  if (!validDate(event.firstSeen) || event.firstSeen > today) return false;
+  if (typeof event.title !== 'string' || !event.title.trim()) return false;
   if (event.kind === 'approval') {
     return /^EMEA\/H\/C\/\d+$/.test(event.product) && /^https:\/\/www\.ema\.europa\.eu\//.test(event.url);
   }

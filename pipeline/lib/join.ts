@@ -151,8 +151,8 @@ export function minusDays(iso: string, days: number): string {
 
 export function joinData(input: JoinInput): JoinOutput {
   const { diseases, mesh, trials, curated, today, versions, maxPages } = input;
-  // Disease pages and the approvals feed show current medicines only. All past
-  // authorisations still count when deciding whether an active substance is new.
+  // Current counts and the approvals feed exclude withdrawn products. The
+  // timeline retains earlier observations independently of these counts.
   const medicines = input.medicines.filter((m) => m.authorised);
   const listSize = input.trialListSize ?? 25;
   const byId = new Map(diseases.map((d) => [d.id, d]));
