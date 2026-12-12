@@ -70,6 +70,12 @@ export interface DiseaseLink {
   name: string;
 }
 
+/** Direct matches to the broader term, excluding this page's roll-up and earlier parents. */
+export interface BroaderDisease extends DiseaseLink {
+  relatedMedicines?: { count: number; examples: Source[] };
+  relatedTrials?: { count: number; examples: Source[] };
+}
+
 export interface Disease {
   /** Mondo ID, for example MONDO:0005231. */
   id: string;
@@ -84,7 +90,7 @@ export interface Disease {
   medicines: MedicineGroup[] | null;
   /** Null when this disease has not been reviewed, regardless of trials or medicines. */
   curated: Curated | null;
-  broader: DiseaseLink[];
+  broader: BroaderDisease[];
   narrower: DiseaseLink[];
   /** Every disease needs at least one source for what its page shows. */
   sources: Source[];

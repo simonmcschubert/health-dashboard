@@ -68,7 +68,7 @@ const toc = [
           <p>The data is rebuilt every day. Every page lists its sources.</p>
         </section>
 
-        <section id="method">
+        <section id="method" class="scroll-mt-20">
           <h2>How diseases, trials and medicines are matched</h2>
           <p>
             ClinicalTrials.gov tags each trial with MeSH terms for its conditions, and the EMA lists MeSH terms for each
@@ -79,6 +79,12 @@ const toc = [
             Counts on a disease page include its more specific forms. The page for hepatitis C, for example, includes trials
             and medicines for chronic hepatitis C. The headline totals on the home page count each disease only for the data
             matched to it directly.
+          </p>
+          <p>
+            We show records matched directly to a broader Mondo category separately. That match alone cannot tell us
+            whether a medicine is approved for the specific disease or a trial studies it. We leave out trials and
+            medicine groups already counted on the page. If several broader categories match, we show each record once,
+            under the first category alphabetically.
           </p>
           <p>
             A trial counts as active when it is recruiting, about to recruit, enrolling by invitation, or still running. Its

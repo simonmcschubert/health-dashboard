@@ -1,6 +1,7 @@
 // Joins diseases (Mondo), trials (ClinicalTrials.gov) and medicines (EMA) into the site dataset.
 import type {
   Approval,
+  BroaderDisease,
   Curated,
   Dataset,
   Disease,
@@ -79,6 +80,13 @@ function countPhases(trials: Trial[]): TrialSummary['byPhase'] {
   return counts;
 }
 
+function trialOrder(a: Trial, b: Trial): number {
+  return b.phase - a.phase ||
+    STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+    (b.start ?? '').localeCompare(a.start ?? '') ||
+    a.nct.localeCompare(b.nct);
+}
+
 function summariseTrials(trials: Trial[], direct: Trial[], listSize: number): TrialSummary {
   const byPhase = { 1: 0, 2: 0, 3: 0 };
   const byKind = { industry: 0, academic: 0, government: 0 };
@@ -94,13 +102,7 @@ function summariseTrials(trials: Trial[], direct: Trial[], listSize: number): Tr
     sponsors.set(key, entry);
   }
   const list = [...trials]
-    .sort(
-      (a, b) =>
-        b.phase - a.phase ||
-        STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
-        (b.start ?? '').localeCompare(a.start ?? '') ||
-        a.nct.localeCompare(b.nct),
-    )
+    .sort(trialOrder)
     .slice(0, listSize)
     .map(({ conditions: _c, meshIds: _m, ...ref }) => ref);
   return {
@@ -115,9 +117,11 @@ function summariseTrials(trials: Trial[], direct: Trial[], listSize: number): Tr
   };
 }
 
+const medicineKey = (m: Medicine) => substanceKey(m.substance) || normalize(m.name);
+
 function groupMedicines(medicines: Medicine[]): MedicineGroup[] {
   const groups = new Map<string, Medicine[]>();
-  for (const m of medicines) push(groups, substanceKey(m.substance) || normalize(m.name), m);
+  for (const m of medicines) push(groups, medicineKey(m), m);
   return [...groups.values()]
     .map((items) => {
       const sorted = [...items].sort((a, b) => a.authorisedOn.localeCompare(b.authorisedOn) || a.name.localeCompare(b.name));
@@ -205,6 +209,45 @@ export function joinData(input: JoinInput): JoinOutput {
   const children = new Map<string, string[]>();
   for (const d of diseases) for (const parent of d.parents) push(children, parent, d.id);
 
+  const pageLinks = (ids: string[]) => ids
+    .map((id) => ({ id, page: link(id) }))
+    .filter((entry): entry is { id: string; page: DiseaseLink } => entry.page !== null)
+    .sort((a, b) => a.page.name.localeCompare(b.page.name))
+    .slice(0, 12);
+
+  // Use the full roll-up, including trials beyond the list limit. Only direct
+  // parent matches qualify: a parent's roll-up also contains sibling diseases.
+  function broaderLinks(d: MondoTerm, trials: Trial[], medicines: Medicine[]): BroaderDisease[] {
+    const seenTrials = new Set(trials.map((t) => t.nct));
+    const seenMedicines = new Set(medicines.map(medicineKey));
+    return pageLinks(d.parents).map(({ id, page }) => {
+      const parent: BroaderDisease = page;
+      const extra = (medicinesByDisease.get(id) ?? []).filter((m) => !seenMedicines.has(medicineKey(m)));
+      for (const m of extra) seenMedicines.add(medicineKey(m));
+      if (extra.length) {
+        const groups = groupMedicines(extra);
+        parent.relatedMedicines = {
+          count: groups.length,
+          examples: groups.slice(0, 3).map((m) => ({ label: m.names[0], url: m.url })),
+        };
+      }
+      const studies = (trialsByDisease.get(id) ?? []).filter((t) => {
+        if (seenTrials.has(t.nct)) return false;
+        seenTrials.add(t.nct);
+        return true;
+      });
+      if (studies.length) {
+        parent.relatedTrials = {
+          count: studies.length,
+          examples: studies.sort(trialOrder).slice(0, 3).map(({ nct }) => ({
+            label: nct, url: `https://clinicaltrials.gov/study/${nct}`,
+          })),
+        };
+      }
+      return parent;
+    });
+  }
+
   const pages: Disease[] = plan.pages.map((d) => {
     const rolledTrials = rollTrials.get(d.id);
     const diseaseTrials = rolledTrials ? [...rolledTrials] : undefined;
@@ -225,7 +268,6 @@ export function joinData(input: JoinInput): JoinOutput {
       url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
     });
     if (c) sources.push(...c.sources);
-    const sortLinks = (links: DiseaseLink[]) => links.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 12);
     return {
       id: d.id,
       slug: link(d.id)!.slug,
@@ -237,8 +279,8 @@ export function joinData(input: JoinInput): JoinOutput {
       trials: summariseTrials(diseaseTrials ?? [], trialsByDisease.get(d.id) ?? [], listSize),
       medicines: groupMedicines(diseaseMedicines ?? []),
       curated: c ? { treatment: c.treatment, prevention: c.prevention, sources: c.sources } : null,
-      broader: sortLinks(d.parents.map(link).filter((l): l is DiseaseLink => l !== null)),
-      narrower: sortLinks((children.get(d.id) ?? []).map(link).filter((l): l is DiseaseLink => l !== null)),
+      broader: broaderLinks(d, diseaseTrials ?? [], diseaseMedicines ?? []),
+      narrower: pageLinks(children.get(d.id) ?? []).map(({ page }) => page),
       sources,
     };
   });

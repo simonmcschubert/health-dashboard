@@ -57,6 +57,69 @@ test('matches trials and medicines to diseases and rolls narrower forms up', () 
   assert.deepEqual(validateDataset(dataset), []);
 });
 
+test('Breast Neoplasms records appear separately on Breast cancer without changing figures or search status', () => {
+  const [base] = humanDiseases(parseObo(OBO));
+  const breast = { ...base, id: 'MONDO:0021100', name: 'breast neoplasm', meshEquivalent: ['D001943'] };
+  const cancer = { ...base, id: 'MONDO:0007254', name: 'breast cancer', parents: [breast.id] };
+  const mesh = parseMeshAscii('MH = Breast Neoplasms\nENTRY = Breast Cancer|T191|NON|NRW\nUI = D001943');
+  const url = 'https://www.ema.europa.eu/en/medicines/human/EPAR/herceptin';
+  const medicine = { ...parseEma(EMA)[0], name: 'Herceptin', substance: 'trastuzumab', areas: ['Breast Neoplasms'], url };
+  const trial = { ...normalizeStudy(study())!, conditions: [cancer.name], meshIds: ['D001943'] };
+  const { dataset, search } = run({
+    diseases: [breast, cancer],
+    mesh,
+    medicines: [medicine],
+    trials: [trial, { ...trial, nct: 'NCT00000004', meshIds: [] }],
+    curated: [],
+  });
+  const page = dataset.diseases.find((d) => d.slug === 'breast-cancer')!;
+  assert.deepEqual(page.medicines, []);
+  assert.equal(page.trials!.total, 1);
+  assert.equal(page.trials!.direct, 1);
+  assert.equal(search.find((row) => row[1] === page.slug)![2], 1);
+  assert.deepEqual(page.broader, [{
+    slug: 'breast-neoplasm',
+    name: 'Breast neoplasm',
+    relatedMedicines: { count: 1, examples: [{ label: 'Herceptin', url }] },
+    relatedTrials: { count: 1, examples: [{ label: trial.nct, url: `https://clinicaltrials.gov/study/${trial.nct}` }] },
+  }]);
+  assert.deepEqual(validateDataset(dataset), []);
+});
+
+test('only direct parent matches count, once across parents and never if already counted through a subtype', () => {
+  const [broad, specific, subtype] = humanDiseases(parseObo(OBO));
+  const other = { ...broad, id: 'MONDO:0000101', name: 'another parent' };
+  const sibling = { ...broad, id: 'MONDO:0000102', name: 'sibling', parents: [broad.id] };
+  const [medicine] = parseEma(EMA);
+  const both = [broad.name, other.name];
+  const trial = { ...normalizeStudy(study())!, conditions: both, meshIds: [] };
+  const { dataset } = run({
+    diseases: [broad, other, sibling, { ...specific, parents: [broad.id, other.id] }, subtype],
+    medicines: [
+      medicine,
+      { ...medicine, name: 'Same group', substance: 'velpatasvir;sofosbuvir', areas: both },
+      { ...medicine, name: 'Sibling only', substance: 'sibling', areas: [sibling.name] },
+      { ...medicine, name: 'Shared', substance: 'shared', areas: both },
+    ],
+    trials: [
+      trial,
+      { ...trial, nct: 'NCT00000002', conditions: [...both, subtype.name] },
+      { ...trial, nct: 'NCT00000003', conditions: [sibling.name] },
+    ],
+    trialListSize: 0,
+  });
+  const page = dataset.diseases.find((d) => d.id === specific.id)!;
+  assert.equal(page.trials!.total, 1);
+  assert.deepEqual(page.trials!.list, []);
+  assert.equal(page.medicines!.length, 1);
+  const [first, second] = page.broader;
+  assert.equal(first.relatedMedicines!.count, 1);
+  assert.equal(first.relatedMedicines!.examples[0].label, 'Shared');
+  assert.equal(first.relatedTrials!.count, 1);
+  assert.equal(first.relatedTrials!.examples[0].label, trial.nct);
+  assert.deepEqual(second, { slug: 'viral-hepatitis', name: 'Viral hepatitis' });
+});
+
 test('a disease page without matches says so with zero and an empty list, not null', () => {
   // Hepatitis C keeps its page through the curated entry alone.
   const { dataset, search } = run({ trials: [], medicines: [] });

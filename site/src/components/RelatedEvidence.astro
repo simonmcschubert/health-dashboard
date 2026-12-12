@@ -1,0 +1,45 @@
+---
+import type { BroaderDisease } from '../lib/data';
+import { diseaseUrl } from '../lib/disease';
+import { plural } from '../lib/format';
+
+interface Props {
+  parents: BroaderDisease[];
+}
+
+const { parents } = Astro.props;
+---
+
+<section id="related-evidence" class="card mt-8 scroll-mt-20 p-5 sm:p-6" aria-labelledby="evidence-heading">
+  <h2 id="evidence-heading" class="font-semibold">Evidence under broader terms</h2>
+  <p class="mt-1 max-w-3xl text-sm text-pretty text-muted-foreground">
+    Mondo groups this disease under the categories below. These records matched a broader category and may concern
+    other conditions. They are excluded from this page’s totals. <a class="link" href="/about/#method">How matching works</a>
+  </p>
+  <ul class="mt-4 divide-y text-sm wrap-anywhere">
+    {parents.map(({ slug, name, relatedMedicines, relatedTrials }) => (
+      <li class="py-4 first:pt-0 last:pb-0">
+        <h3 class="font-medium">
+          <a class="text-progress-ink hover:underline" href={diseaseUrl(slug)}>
+            {name} <span aria-hidden="true">→</span>
+          </a>
+        </h3>
+        {[
+          { matches: relatedMedicines, unit: 'medicine group', source: 'European Medicines Agency' },
+          { matches: relatedTrials, unit: 'active trial', source: 'ClinicalTrials.gov' },
+        ].map(({ matches, unit, source }) => matches && (
+          <p class="mt-1.5">
+            {plural(matches.count, unit)} <span class="text-muted-foreground">({source})</span>
+            {matches.count > matches.examples.length ? ', including ' : ' · '}
+            {matches.examples.map(({ label, url }, i) => (
+              <>
+                {i > 0 && ', '}
+                <a class="link" href={url}>{label}</a>
+              </>
+            ))}
+          </p>
+        ))}
+      </li>
+    ))}
+  </ul>
+</section>

@@ -16,6 +16,7 @@ The domain language of this project. Use these terms in code, docs and PRs.
 - **New medicine**: a current EU-wide approval in EMA data from the last 12 months, leaving out generics and biosimilars. It brings a **new active substance** when no earlier approval in the data had that substance.
 - **Roll-up**: the counts on a disease page include its narrower forms. **Direct** counts include only what is registered for exactly that disease. Home page totals use direct counts.
 - **Matching**: connecting trials and medicines to diseases through MeSH terms, or, for a trial without a MeSH match, its exact condition names. No AI and no guesswork.
+- **Related evidence**: direct matches to a broader Mondo term, shown separately from the disease's figures. Each trial or active substance group appears under at most one parent, excluding any already counted for the disease or its narrower forms.
 
 ## Figures
 
