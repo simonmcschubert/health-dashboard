@@ -1,8 +1,8 @@
 {
   "sample": true,
-  "generatedAt": "2026-11-07",
+  "generatedAt": "2026-12-12",
   "sourceVersions": { "mondo": null, "clinicalTrials": null, "ema": null, "mesh": null },
-  "totals": { "humanDiseases": 3, "diseasePages": 3, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
+  "totals": { "humanDiseases": 7, "diseasePages": 7, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
   "recentApprovals": null,
   "diseases": [
     {
@@ -15,14 +15,13 @@
       "trials": null,
       "medicines": null,
       "curated": {
-        "summary": "Antiviral medicines cure more than 95% of people with hepatitis C, but few are diagnosed and treated.",
-        "ladder": 4,
-        "reason": "Direct-acting antiviral medicines cure more than 95% of people with hepatitis C infection.",
-        "sources": [{ "label": "WHO fact sheet: Hepatitis C (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
+        "treatment": "More than 95% of people treated with direct-acting antivirals for hepatitis C can be cured.",
+        "prevention": "Safe injections and screening donated blood reduce the risk of infection. There is no effective vaccine.",
+        "sources": [{ "label": "WHO fact sheet: Hepatitis C", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
       },
       "broader": [],
       "narrower": [],
-      "sources": [{ "label": "WHO fact sheet: Hepatitis C (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
+      "sources": [{ "label": "WHO fact sheet: Hepatitis C", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-c" }]
     },
     {
       "id": "MONDO:0004619",
@@ -34,14 +33,13 @@
       "trials": null,
       "medicines": null,
       "curated": {
-        "summary": "Two doses of a safe, inexpensive vaccine prevent measles.",
-        "ladder": 5,
-        "reason": "Vaccination is the best way to prevent measles. Children need two doses to be immune.",
-        "sources": [{ "label": "WHO fact sheet: Measles (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
+        "treatment": "Care focuses on easing symptoms and preventing complications. There is no specific treatment for measles.",
+        "prevention": "Vaccination prevents measles. WHO recommends two doses for children.",
+        "sources": [{ "label": "WHO fact sheet: Measles", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
       },
       "broader": [],
       "narrower": [],
-      "sources": [{ "label": "WHO fact sheet: Measles (July 2026)", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
+      "sources": [{ "label": "WHO fact sheet: Measles", "url": "https://www.who.int/news-room/fact-sheets/detail/measles" }]
     },
     {
       "id": "MONDO:0004976",
@@ -53,14 +51,85 @@
       "trials": null,
       "medicines": null,
       "curated": {
-        "summary": "There is no cure yet. A medicine called riluzole can help slow it down.",
-        "ladder": 2,
-        "reason": "Riluzole can help slow the progression of ALS, but nothing cures it yet.",
-        "sources": [{ "label": "NHS: Motor neurone disease (reviewed February 2025)", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+        "treatment": "Riluzole can slow the progression of ALS. There is no cure.",
+        "prevention": null,
+        "sources": [{ "label": "NHS: Motor neurone disease", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
       },
       "broader": [],
       "narrower": [],
-      "sources": [{ "label": "NHS: Motor neurone disease (reviewed February 2025)", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+      "sources": [{ "label": "NHS: Motor neurone disease", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+    },
+    {
+      "id": "MONDO:0004651",
+      "slug": "smallpox",
+      "name": "Smallpox",
+      "definition": null,
+      "synonyms": [],
+      "rare": true,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "treatment": "There is no proven cure for smallpox in people.",
+        "prevention": "Vaccination helped eradicate smallpox worldwide. Routine vaccination has stopped.",
+        "sources": [{ "label": "WHO: Smallpox questions and answers", "url": "https://www.who.int/news-room/questions-and-answers/item/smallpox" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO: Smallpox questions and answers", "url": "https://www.who.int/news-room/questions-and-answers/item/smallpox" }]
+    },
+    {
+      "id": "MONDO:0017373",
+      "slug": "poliomyelitis",
+      "name": "Poliomyelitis",
+      "definition": null,
+      "synonyms": [],
+      "rare": true,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "treatment": "There is no cure for polio. Treatment can ease symptoms and improve mobility.",
+        "prevention": "Vaccination can prevent polio. Several doses can protect a child for life.",
+        "sources": [{ "label": "WHO: Poliomyelitis (polio)", "url": "https://www.who.int/health-topics/poliomyelitis" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO: Poliomyelitis (polio)", "url": "https://www.who.int/health-topics/poliomyelitis" }]
+    },
+    {
+      "id": "MONDO:0018076",
+      "slug": "tuberculosis",
+      "name": "Tuberculosis",
+      "definition": null,
+      "synonyms": [],
+      "rare": true,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "treatment": "Antibiotics can cure tuberculosis (TB). Drug-resistant TB may need different medicines.",
+        "prevention": "Preventive treatment can stop a TB infection from developing into active disease.",
+        "sources": [{ "label": "WHO fact sheet: Tuberculosis", "url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Tuberculosis", "url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis" }]
+    },
+    {
+      "id": "MONDO:0005109",
+      "slug": "hiv-infectious-disease",
+      "name": "HIV infectious disease",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "curated": {
+        "treatment": "Antiretroviral therapy controls HIV and helps the immune system recover. It cannot cure HIV.",
+        "prevention": "Condoms and medicines taken before exposure (PrEP) can reduce the risk of getting HIV.",
+        "sources": [{ "label": "WHO fact sheet: HIV and AIDS", "url": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: HIV and AIDS", "url": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids" }]
     }
   ]
 }

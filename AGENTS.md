@@ -12,7 +12,7 @@ Public site tracking progress toward curing all diseases.
 - `contract/` is the data contract: shapes in `types.ts`, rules in `validate.ts`. `null` means "not known", and only sample data has unknown figures. `pipeline/` writes `data/site/*.json` (`npm run pipeline`, `--offline` reuses `data/raw/`); the site only reads it, through `site/src/lib/data.ts`.
 - Domain terms are defined in `CONTEXT.md`.
 - Without pipeline output, the site builds from `site/src/fixtures/dataset.sample.json`.
-- Reviewed cure-ladder summaries live in `pipeline/curated.json`. Each needs a source page you have opened.
+- Reviewed treatment and prevention summaries live in `pipeline/curated.json`. Open the source for each claim. Keep any cure percentage with the patient group and treatment it covers.
 
 ## Before every PR
 - Run `npm run verify`. It must pass.

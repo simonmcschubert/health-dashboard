@@ -3,7 +3,7 @@
 // loads (pipeline output or the sample fixture), so neither side trusts a cast.
 // Every figure shown on the site must trace back to a named source, and a
 // figure that is not known stays null instead of being invented.
-import { LADDER, type Dataset, type SponsorKind, type TrialRef } from './types.ts';
+import type { Dataset, SponsorKind, TrialRef } from './types.ts';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -146,8 +146,9 @@ export function validateDataset(data: unknown): string[] {
     if (known(d.medicines, 'medicines', fail)) checkMedicines(d.medicines, fail);
     if (d.curated !== null) {
       const c = isObject(d.curated) ? d.curated : {};
-      if (!isText(c.summary) || !isText(c.reason)) fail('curated entries need a summary and a reason');
-      if (!Number.isInteger(c.ladder) || c.ladder < 0 || c.ladder >= LADDER.length) fail(`curated ladder must be 0 to ${LADDER.length - 1}`);
+      for (const field of ['treatment', 'prevention']) {
+        if (c[field] !== null && !isText(c[field])) fail(`curated.${field} must be text or null`);
+      }
       checkSources(c.sources, fail, 'curated');
     }
   });

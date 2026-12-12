@@ -3,6 +3,6 @@ export const SITE = {
   name: 'Health Dashboard',
   tagline: 'Tracking progress toward curing every disease',
   description:
-    'See who is working on each disease, how far new treatments have come, and which medicines we matched in European Medicines Agency (EMA) data. Updated daily from open data.',
+    'Follow drug trials and see which medicines we matched in European Medicines Agency (EMA) data. Explore treatment and prevention for selected diseases.',
   repo: 'https://github.com/simonmcschubert/health-dashboard',
 };

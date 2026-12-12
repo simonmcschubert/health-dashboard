@@ -2,37 +2,19 @@
 // The pipeline writes these shapes to data/site/*.json; the site only reads them.
 // contract/validate.ts holds the rules both sides enforce.
 //
-// Null always means "not known". Only sample data (`sample: true`) has unknown
-// figures, and then all of them are unknown. Pipeline output knows every
-// figure: a disease without trial matches has a trial total of 0, and one
-// without medicine matches has an empty list.
-
-/**
- * Cure ladder, by best approved option. Used for curated diseases only, because a
- * rule cannot tell symptom relief from a cure: each position is hand-checked
- * against a WHO or NHS source in pipeline/curated.json.
- */
-export const LADDER = [
-  'No treatment yet',
-  'Symptom relief',
-  'Slows the disease',
-  'Long-term control',
-  'Curable',
-  'Preventable',
-] as const;
-
-export type LadderLevel = 0 | 1 | 2 | 3 | 4 | 5;
+// Only sample data has unknown trial and medicine figures. Pipeline output
+// uses a trial total of 0 or an empty medicine list for no matches.
 
 export interface Source {
   label: string;
   url: string;
 }
 
-/** Hand-reviewed statement about where a disease stands, with sources. */
+/** Independent assessments. Null means the reviewed sources give too little information. */
 export interface Curated {
-  summary: string;
-  ladder: LadderLevel;
-  reason: string;
+  /** Keep a cure percentage in the same sentence as the patients and treatment it applies to. */
+  treatment: string | null;
+  prevention: string | null;
   sources: Source[];
 }
 
@@ -100,6 +82,7 @@ export interface Disease {
   trials: TrialSummary | null;
   /** Matches in EMA data, including narrower forms. Empty for no matches, null for unknown (sample data). */
   medicines: MedicineGroup[] | null;
+  /** Null when this disease has not been reviewed, regardless of trials or medicines. */
   curated: Curated | null;
   broader: DiseaseLink[];
   narrower: DiseaseLink[];

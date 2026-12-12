@@ -88,9 +88,19 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
     ...overrides,
   });
 
-test('the committed sample fixture is valid', () => {
+test('the sample keeps the reviewed assessments and their sources together', () => {
   const fixture = JSON.parse(readFileSync('site/src/fixtures/dataset.sample.json', 'utf8'));
   assert.deepEqual(validateDataset(fixture), []);
+  const entries = JSON.parse(readFileSync('pipeline/curated.json', 'utf8'));
+  for (const { id, ...review } of entries) {
+    const page = fixture.diseases.find((d: { id: string }) => d.id === id);
+    assert.deepEqual(page?.curated, review, id);
+  }
+  const polio = entries.find((d: { id: string }) => d.id === 'MONDO:0017373');
+  assert.match(polio.treatment, /no cure/i);
+  assert.match(polio.prevention, /vaccin/i);
+  const hepatitisC = entries.find((d: { id: string }) => d.id === 'MONDO:0005231');
+  assert.match(hepatitisC.treatment, /more than 95% of people treated with direct-acting antivirals/i);
 });
 
 test('a complete pipeline-style dataset is valid, including diseases with no trials or medicines', () => {
@@ -101,8 +111,18 @@ test('a complete pipeline-style dataset is valid, including diseases with no tri
 
 test('every disease and curated entry needs a source', () => {
   assert.match(validateDataset(dataset({ diseases: [disease({ sources: [] })] })).join(), /at least one source/);
-  const curated = { summary: 's', ladder: 4, reason: 'r', sources: [{ label: 'x', url: 'http://a' }] };
+  const curated = { treatment: 't', prevention: 'p', sources: [{ label: 'x', url: 'http://a' }] };
   assert.match(validateDataset(dataset({ diseases: [disease({ curated })] })).join(), /https URL/);
+});
+
+test('each assessment needs text or an explicit gap in the reviewed evidence', () => {
+  const check = (fields: object) => validateDataset(dataset({
+    diseases: [disease({ curated: { sources: disease().sources, ...fields } })],
+  }));
+  assert.deepEqual(check({ treatment: 't', prevention: null }), []);
+  assert.deepEqual(check({ treatment: null, prevention: 'p' }), []);
+  assert.match(check({ treatment: 't' }).join(), /prevention/);
+  assert.match(check({ treatment: 4, prevention: ' ' }).join(), /treatment.*prevention/);
 });
 
 test('sample data may not show trial counts, medicines, totals or approvals', () => {
@@ -119,14 +139,13 @@ test('pipeline output must know every figure: null would mean "not known"', () =
   assert.match(validateDataset(dataset({ recentApprovals: null })).join(), /recentApprovals must be known/);
 });
 
-test('rejects bad IDs, slugs, duplicates, trial fields and ladder levels', () => {
+test('rejects bad IDs, slugs, duplicates and trial fields', () => {
   const errors = validateDataset(
     dataset({
       diseases: [
         disease({ id: 'X:1', slug: 'Bad Slug' }),
         disease(),
         disease(),
-        disease({ slug: 'z', curated: { summary: 's', ladder: 6, reason: 'r', sources: [{ label: 'a', url: 'https://a' }] } }),
         disease({ slug: 'y', trials: { ...trials, list: [{ nct: 'nope' }] } }),
         disease({ slug: 'x', trials: { ...trials, list: [{ ...trials.list[0], phase: 4 }] } }),
         disease({ slug: 'w', trials: { ...trials, direct: 2 } }),
@@ -136,7 +155,6 @@ test('rejects bad IDs, slugs, duplicates, trial fields and ladder levels', () =>
   assert.match(errors, /Mondo ID/);
   assert.match(errors, /lowercase/);
   assert.match(errors, /duplicate slug/);
-  assert.match(errors, /ladder must be 0 to 5/);
   assert.match(errors, /NCT number/);
   assert.match(errors, /listed trial NCT01234567 needs/);
   assert.match(errors, /no larger than the total/);
