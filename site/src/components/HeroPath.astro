@@ -1,4 +1,5 @@
 ---
+import ChartTools from './ChartTools.astro';
 import { loadDataset } from '../lib/data';
 import { figure } from '../lib/format';
 
@@ -12,7 +13,7 @@ const steps = [
 ];
 ---
 
-<aside class="card p-5 sm:p-6" aria-labelledby="path-heading">
+<aside id="medicine-path" class="card min-w-0 scroll-mt-20 p-5 target:ring-2 target:ring-progress sm:p-6" aria-labelledby="path-heading">
   <h2 id="path-heading" class="text-sm font-medium text-muted-foreground">The path to a new medicine, today</h2>
   <ol class="relative mt-5 space-y-5">
     <span class="absolute top-2 bottom-2 left-[5px] w-px bg-border" aria-hidden="true"></span>
@@ -32,4 +33,5 @@ const steps = [
   <p class="mt-5 border-t pt-4 text-xs text-muted-foreground">
     Active drug trials worldwide by phase, from ClinicalTrials.gov. Approvals from the European Medicines Agency.
   </p>
+  <ChartTools kind="medicine-path" rows={steps} />
 </aside>

@@ -118,10 +118,23 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
     )
   }
 
+  {/* Keep the direct chart addressable even when this disease drops out of the rankings. */}
+  {
+    trials && trials.direct > 0 && (
+      <section id="direct-trials-by-phase" class="card mt-4 hidden max-w-2xl scroll-mt-20 p-5 target:block target:ring-2 target:ring-progress sm:p-6">
+        <h2 class="font-semibold">Trials by phase for {disease.name} only</h2>
+        <p class="mt-1 mb-5 text-sm text-muted-foreground">
+          {plural(trials.direct, 'active drug trial')} registered for this exact disease. The charts below include more specific forms.
+        </p>
+        <PhaseBars disease={disease} byPhase={trials.directByPhase} direct />
+      </section>
+    )
+  }
+
   {
     trials && trials.total > 0 && (
       <div class="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <section class="card p-5 sm:p-6" aria-labelledby="phase-heading">
+        <section id="trials-by-phase" class="card min-w-0 scroll-mt-20 p-5 target:ring-2 target:ring-progress sm:p-6" aria-labelledby="phase-heading">
           <h2 id="phase-heading" class="font-semibold">
             Trials by phase
           </h2>
@@ -129,15 +142,15 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
             Each phase tests more people. Most new medicines need a successful phase 3 before approval.
           </p>
           <div class="mt-5">
-            <PhaseBars byPhase={trials.byPhase} />
+            <PhaseBars disease={disease} byPhase={trials.byPhase} />
           </div>
         </section>
-        <section class="card p-5 sm:p-6" aria-labelledby="sponsor-heading">
+        <section id="trials-by-sponsor" class="card min-w-0 scroll-mt-20 p-5 target:ring-2 target:ring-progress sm:p-6" aria-labelledby="sponsor-heading">
           <h2 id="sponsor-heading" class="font-semibold">
             Who runs the trials
           </h2>
           <div class="mt-4">
-            <SponsorMix trials={trials} />
+            <SponsorMix disease={disease} trials={trials} />
           </div>
           {trials.sponsors.length > 0 && trials.sponsors[0].count > 1 && (
             <>
@@ -159,7 +172,7 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
 
   {
     trials && trials.list.length > 0 && (
-      <section class="card mt-4 p-5 sm:p-6" aria-labelledby="trials-heading">
+      <section class="card mt-4 p-5 wrap-anywhere sm:p-6" aria-labelledby="trials-heading">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="trials-heading" class="font-semibold">

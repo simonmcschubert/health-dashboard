@@ -1,23 +1,23 @@
 ---
-import type { TrialSummary } from '../lib/data';
+import ChartTools from './ChartTools.astro';
+import { phaseRows } from '../lib/charts';
+import type { DiseaseLink, TrialSummary } from '../lib/data';
 import { num } from '../lib/format';
 
 interface Props {
+  disease: DiseaseLink;
+  direct?: boolean;
   byPhase: TrialSummary['byPhase'];
 }
 
 // Labels are HTML so they stay readable at any width. Only the bars are SVG,
 // so their widths are attributes rather than inline styles and the strict CSP holds.
-const { byPhase } = Astro.props;
-const rows = [
-  { label: 'Phase 1', note: 'Is it safe?', value: byPhase[1], fill: 'fill-phase-1' },
-  { label: 'Phase 2', note: 'Does it work?', value: byPhase[2], fill: 'fill-phase-2' },
-  { label: 'Phase 3', note: 'Large confirmation trials', value: byPhase[3], fill: 'fill-phase-3' },
-];
+const { byPhase, disease, direct } = Astro.props;
+const rows = phaseRows(byPhase);
 const max = Math.max(1, ...rows.map((r) => r.value));
 ---
 
-<dl class="grid grid-cols-[minmax(6.5rem,auto)_1fr_auto] items-center gap-x-4 gap-y-4">
+<dl class="grid grid-cols-[minmax(6.5rem,auto)_minmax(3rem,1fr)_auto] items-center gap-x-2 gap-y-4 sm:gap-x-4">
   {
     rows.map((r) => (
       <>
@@ -36,3 +36,4 @@ const max = Math.max(1, ...rows.map((r) => r.value));
     ))
   }
 </dl>
+<ChartTools kind={direct ? 'direct-trials-by-phase' : 'trials-by-phase'} disease={disease} rows={rows} />

@@ -1,12 +1,14 @@
 ---
-import type { TrialSummary } from '../lib/data';
+import ChartTools from './ChartTools.astro';
+import type { DiseaseLink, TrialSummary } from '../lib/data';
 import { num } from '../lib/format';
 
 interface Props {
+  disease: DiseaseLink;
   trials: TrialSummary;
 }
 
-const { trials } = Astro.props;
+const { trials, disease } = Astro.props;
 const parts = [
   { key: 'industry', label: 'Companies', value: trials.byKind.industry, fill: 'fill-industry', dot: 'bg-industry' },
   { key: 'academic', label: 'Universities and non-profits', value: trials.byKind.academic, fill: 'fill-academic', dot: 'bg-academic' },
@@ -39,3 +41,4 @@ const segments = parts.map((p) => {
     }
   </ul>
 </div>
+<ChartTools kind="trials-by-sponsor" disease={disease} rows={parts} />
