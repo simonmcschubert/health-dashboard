@@ -51,6 +51,22 @@ const STATUS_ORDER: Record<TrialRef['status'], number> = {
   'Not yet recruiting': 3,
 };
 
+// Reviewed search terms and spelling variants keyed by Mondo ID. Even exact
+// abbreviations can mislead (e.g. COLD for COPD). Keep these out of matching.
+const SEARCH_ALIASES: Record<string, string[]> = {
+  'MONDO:0004976': ['ALS', "Lou Gehrig's disease"],
+  'MONDO:0005002': ['COPD'],
+  'MONDO:0005146': ['PTSD', 'posttraumatic stress disorder', 'post traumatic stress disorder'],
+  'MONDO:0005301': ['MS'], // MeSH lists MS for multiple sclerosis. Mondo uses it for myeloid sarcoma.
+  'MONDO:0005404': [
+    'ME/CFS', 'ME-CFS', 'MECFS', 'CFS',
+    'myalgic encephalomyelitis', 'myalgic encephalomyelitis/chronic fatigue syndrome',
+  ],
+  'MONDO:0007743': ['ADHD', 'attention-deficit/hyperactivity disorder', 'attention-deficit hyperactivity disorder'],
+  'MONDO:0008487': ['PCOS', 'polycystic ovarian syndrome'],
+  'MONDO:0018076': ['TB'],
+};
+
 function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   const list = map.get(key);
   if (list) list.push(value);
@@ -259,6 +275,7 @@ export function joinData(input: JoinInput): JoinOutput {
   const search: SearchRow[] = ordered.map((d): SearchRow => {
     const status = rollMedicines.has(d.id) ? 2 : rollTrials.has(d.id) ? 1 : 0;
     const synonyms = d.exactSynonyms.filter((s) => s.length <= 50 && normalize(s) !== normalize(d.name)).slice(0, 2);
+    synonyms.push(...(SEARCH_ALIASES[d.id] ?? []));
     const slug = link(d.id)?.slug ?? null;
     const via = slug ? null : plan.nearestPage(d.id);
     return [displayName(d.name), slug, status, synonyms, via ? rowIndex.get(via)! : null];
