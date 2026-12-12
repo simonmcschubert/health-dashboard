@@ -8,6 +8,7 @@ import RelatedEvidence from '../../components/RelatedEvidence.astro';
 import SponsorMix from '../../components/SponsorMix.astro';
 import StatCard from '../../components/StatCard.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
+import Timeline from '../../components/Timeline.astro';
 import TrialList from '../../components/TrialList.astro';
 import { assessmentText, loadDataset, type Disease } from '../../lib/data';
 import { diseaseUrl, figures, includesSubtypes, statusLine, trialsHint } from '../../lib/disease';
@@ -169,6 +170,8 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
     )
   }
 
+  {disease.timeline && <Timeline events={disease.timeline} />}
+
   {
     trials && trials.list.length > 0 && (
       <section class="card mt-4 p-5 wrap-anywhere sm:p-6" aria-labelledby="trials-heading">
@@ -188,7 +191,7 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
             Search ClinicalTrials.gov <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <TrialList trials={trials.list} today={generatedAt} />
+        <TrialList trials={trials.list} />
       </section>
     )
   }

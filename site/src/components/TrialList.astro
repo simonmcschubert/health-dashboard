@@ -5,11 +5,10 @@ import { date } from '../lib/format';
 
 interface Props {
   trials: TrialRef[];
-  /** ISO date of the data, to tell past start dates from planned ones. */
-  today: string;
 }
 
-const { trials, today } = Astro.props;
+const { trials } = Astro.props;
+const START = { actual: 'Started', estimated: 'Estimated start', unknown: 'Listed start' };
 const KIND = { industry: 'Company', academic: 'University or non-profit', government: 'Government' };
 ---
 
@@ -35,7 +34,7 @@ const KIND = { industry: 'Company', academic: 'University or non-profit', govern
               <>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {t.start > today ? 'Starts' : 'Started'} {date(t.start)}
+                  {START[t.startType]} {date(t.start)}
                 </span>
               </>
             )}

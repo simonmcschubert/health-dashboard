@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeStudy, type Trial } from './ctgov.ts';
+import { normalizeStudy, timelineStudy, type Trial } from './ctgov.ts';
 import { parseEma } from './ema.ts';
+import { readHistory, writeHistory } from './history.ts';
 import { joinData, type CuratedEntry } from './join.ts';
 import { parseMeshAscii } from './mesh.ts';
 import { humanDiseases, parseObo } from './mondo.ts';
@@ -215,4 +216,61 @@ test('groups medicines with the same substances listed in a different order', ()
 
 test('rejects curated entries for unknown diseases', () => {
   assert.throws(() => run({ curated: [{ ...curated[0], id: 'MONDO:9999999' }] }), /not a human disease/);
+});
+
+test('the timeline uses all matches before limits, deduplicates roll-ups and reserves space for each kind', () => {
+  const studies = Array.from({ length: 30 }, (_, i) => ({
+    nct: 'NCT' + String(i).padStart(8, '0'),
+    title: 'Study ' + i,
+    meshIds: ['D006526', 'D019698'],
+    conditions: [],
+    registration: '2025-04-' + String(i + 1).padStart(2, '0'),
+  }));
+  const trials = studies.map((s) => ({ ...normalizeStudy(study())!, ...s }));
+  const { dataset, history } = run({ trials, timelineStudies: studies });
+  const page = dataset.diseases.find((d) => d.id === 'MONDO:0005231')!;
+  assert.equal(page.trials!.list.length, 25);
+  assert.ok(!page.trials!.list.some((t) => t.nct === studies[29].nct));
+  assert.deepEqual(page.timeline!.map((e) => e.title), ['Study 29', 'Study 28', 'Study 27', 'Epclusa']);
+  assert.equal(history.observations.length, 31);
+  assert.deepEqual(validateDataset(dataset), []);
+});
+
+test('a later snapshot keeps earlier events, adds posted results and never infers an outcome from absence', () => {
+  const first = timelineStudy(study({ statusModule: {
+    startDateStruct: { type: 'ACTUAL', date: '2025-03' },
+    studyFirstPostDateStruct: { type: 'ACTUAL', date: '2025-01-03' },
+  } }));
+  const baseline = run({ timelineStudies: [first] }).history;
+  const previous = readHistory(writeHistory(baseline), '2026-11-08');
+  const absent = run({ previous, today: '2026-11-08', trials: [], medicines: [] });
+  assert.deepEqual(absent.history.observations, baseline.observations);
+  const completed = {
+    ...study({ statusModule: {
+      overallStatus: 'COMPLETED',
+      startDateStruct: { type: 'ACTUAL', date: '2025-03-02' },
+      resultsFirstPostDateStruct: { type: 'ACTUAL', date: '2026-10-01' },
+    } }),
+    hasResults: true,
+  };
+  assert.equal(normalizeStudy(completed), null);
+  const input = { today: '2026-11-09', trials: [], medicines: [], timelineStudies: [timelineStudy(completed)] };
+  const { dataset, history } = run({ ...input, previous: absent.history });
+  assert.equal(dataset.totals.activeTrials, 0);
+  assert.deepEqual(dataset.diseases[0].medicines, []);
+  assert.deepEqual(dataset.diseases[0].timeline!.map((e) => [e.kind, e.date, e.firstSeen]), [
+    ['results', '2026-10-01', '2026-11-09'],
+    ['start', '2025-03-02', '2026-11-07'],
+    ['registration', '2025-01-03', '2026-11-07'],
+    ['approval', '2016-07-06', '2026-11-07'],
+  ]);
+  assert.deepEqual(run({ ...input, previous: history }).history, history);
+  assert.deepEqual(validateDataset(dataset), []);
+});
+
+test('an unreadable or newer snapshot must not silently become a new baseline', () => {
+  const text = writeHistory(run().history);
+  assert.throws(() => readHistory(text.split('\n')[0], '2026-11-07'), /Invalid timeline snapshot/);
+  assert.throws(() => readHistory(text, '2026-11-06'), /newer/);
+  assert.throws(() => readHistory(text.replace('2016-07-06', '2016-02-30'), '2026-11-07'), /Invalid or duplicate/);
 });
