@@ -11,9 +11,8 @@ import { validateDataset, validateSearch } from '../../contract/validate.ts';
 const curated: CuratedEntry[] = [
   {
     id: 'MONDO:0005231',
-    summary: 'Curable.',
-    ladder: 4,
-    reason: 'Antivirals cure most people.',
+    treatment: 'Antivirals cure most people.',
+    prevention: 'Screening donated blood reduces risk.',
     sources: [{ label: 'WHO', url: 'https://www.who.int/' }],
   },
 ];
@@ -51,7 +50,9 @@ test('matches trials and medicines to diseases and rolls narrower forms up', () 
   assert.deepEqual(hcv.trials!.byPhase, { 1: 0, 2: 1, 3: 1 });
   assert.equal(hcv.trials!.list[0].phase, 3);
   assert.equal(hcv.medicines![0].substance, 'sofosbuvir;velpatasvir');
-  assert.equal(hcv.curated!.ladder, 4);
+  assert.equal(hcv.curated!.treatment, curated[0].treatment);
+  assert.equal(hcv.curated!.prevention, curated[0].prevention);
+  assert.equal(chronic.curated, null);
   assert.deepEqual(hcv.narrower, [{ slug: 'chronic-hepatitis-c-virus-infection', name: 'Chronic hepatitis C virus infection' }]);
   assert.deepEqual(validateDataset(dataset), []);
 });
@@ -64,6 +65,8 @@ test('a disease page without matches says so with zero and an empty list, not nu
   assert.deepEqual(hcv.trials!.list, []);
   assert.deepEqual(hcv.medicines, []);
   assert.ok(hcv.sources.some((s) => s.url === 'https://www.ema.europa.eu/en/medicines/download-medicine-data'));
+  assert.equal(hcv.curated!.treatment, curated[0].treatment);
+  assert.equal(hcv.curated!.prevention, curated[0].prevention);
   assert.deepEqual(validateDataset(dataset), []);
   assert.deepEqual(validateSearch(search, dataset), []);
 });

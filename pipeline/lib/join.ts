@@ -236,7 +236,7 @@ export function joinData(input: JoinInput): JoinOutput {
       // Every figure is known here: no matches means a total of 0 or an empty list, never null.
       trials: summariseTrials(diseaseTrials ?? [], trialsByDisease.get(d.id) ?? [], listSize),
       medicines: groupMedicines(diseaseMedicines ?? []),
-      curated: c ? { summary: c.summary, ladder: c.ladder, reason: c.reason, sources: c.sources } : null,
+      curated: c ? { treatment: c.treatment, prevention: c.prevention, sources: c.sources } : null,
       broader: sortLinks(d.parents.map(link).filter((l): l is DiseaseLink => l !== null)),
       narrower: sortLinks((children.get(d.id) ?? []).map(link).filter((l): l is DiseaseLink => l !== null)),
       sources,

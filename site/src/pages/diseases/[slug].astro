@@ -1,15 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Assessments from '../../components/Assessments.astro';
 import Badge from '../../components/Badge.astro';
-import LadderBadge from '../../components/LadderBadge.astro';
-import LadderBar from '../../components/LadderBar.astro';
 import MedicineList from '../../components/MedicineList.astro';
 import PhaseBars from '../../components/PhaseBars.astro';
 import SponsorMix from '../../components/SponsorMix.astro';
 import StatCard from '../../components/StatCard.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TrialList from '../../components/TrialList.astro';
-import { loadDataset, type Disease } from '../../lib/data';
+import { assessmentText, loadDataset, type Disease } from '../../lib/data';
 import { diseaseUrl, figures, includesSubtypes, statusLine, trialsHint } from '../../lib/disease';
 import { date, figure, num, plural } from '../../lib/format';
 
@@ -28,11 +27,14 @@ const medicines = disease.medicines ?? [];
 const subtypes = includesSubtypes(disease);
 const f = figures(disease);
 const parent = disease.broader[0];
-const description = disease.curated?.summary ?? `${statusLine(disease)}${disease.definition ? ` ${disease.definition}` : ''}`;
+const review = disease.curated && assessmentText(disease.curated);
+const description = review
+  ? `${review.treatment} ${review.prevention}`
+  : `${statusLine(disease)}${disease.definition ? ` ${disease.definition}` : ''}`.slice(0, 300);
 const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent(disease.name)}`;
 ---
 
-<Base title={disease.name} description={description.slice(0, 300)}>
+<Base title={disease.name} description={description}>
   <nav aria-label="Breadcrumb" class="pt-8 text-sm text-muted-foreground">
     <ol class="flex flex-wrap items-center gap-1.5">
       <li><a href="/diseases/" class="hover:text-foreground">Diseases</a></li>
@@ -69,31 +71,18 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
   </header>
 
   {
-    disease.curated && (
-      <section class="card mt-8 p-5 sm:p-6" aria-labelledby="stands-heading">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="stands-heading" class="font-semibold">
-            Where it stands
-          </h2>
-          <LadderBadge level={disease.curated.ladder} />
+    disease.curated ? (
+      <section class="card mt-8 p-5 sm:p-6" aria-label="Treatment and prevention">
+        <Assessments review={disease.curated} />
+        <div class="mt-5 flex flex-wrap justify-between gap-3 border-t pt-4 text-sm text-muted-foreground">
+          {disease.curated.sources.map((s) => <a href={s.url} class="link">{s.label}</a>)}
+          <a href="/about/#assessments" class="link">How we review the evidence</a>
         </div>
-        <p class="mt-2 text-pretty">{disease.curated.summary}</p>
-        <div class="mt-5">
-          <LadderBar level={disease.curated.ladder} />
-        </div>
-        <p class="mt-5 text-sm text-muted-foreground">
-          {disease.curated.reason} Source:{' '}
-          {disease.curated.sources.map((s, i) => (
-            <>
-              {i > 0 && ', '}
-              <a href={s.url} class="link">
-                {s.label}
-              </a>
-            </>
-          ))}
-          .
-        </p>
       </section>
+    ) : (
+      <p class="mt-4 text-sm text-muted-foreground">
+        We haven’t reviewed <a href="/about/#assessments" class="link">treatment and prevention</a> for this disease yet.
+      </p>
     )
   }
 

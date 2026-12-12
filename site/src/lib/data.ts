@@ -1,10 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Dataset, Disease, SearchRow } from '../../../contract/types.ts';
+import type { Curated, Dataset, Disease, SearchRow } from '../../../contract/types.ts';
 import { validateDataset, validateSearch } from '../../../contract/validate.ts';
 import sample from '../fixtures/dataset.sample.json' with { type: 'json' };
 
-export { LADDER } from '../../../contract/types.ts';
 export type * from '../../../contract/types.ts';
 
 export interface SiteData {
@@ -92,10 +91,18 @@ export function areas(): { label: string; disease: Disease }[] {
   });
 }
 
-export function curatedDiseases(): Disease[] {
+export function curatedDiseases() {
   return loadDataset()
-    .diseases.filter((d) => d.curated)
-    .sort((a, b) => b.curated!.ladder - a.curated!.ladder || a.name.localeCompare(b.name));
+    .diseases.filter((d): d is Disease & { curated: Curated } => d.curated !== null)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Use the same qualification on the home page, disease page and in link previews. */
+export function assessmentText(review: Curated) {
+  return {
+    treatment: review.treatment ?? 'The reviewed sources give too little information to assess treatment.',
+    prevention: review.prevention ?? 'The reviewed sources give too little information to assess prevention.',
+  };
 }
 
 /** First letter used for browsing: A–Z, or "0-9" for names starting with anything else. */

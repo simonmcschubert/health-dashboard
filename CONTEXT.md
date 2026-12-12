@@ -26,8 +26,10 @@ The domain language of this project. Use these terms in code, docs and PRs.
 
 ## Reviewed content
 
-- **Curated summary**: a hand-checked statement about where a disease stands, with a WHO or NHS source (`pipeline/curated.json`).
-- **Cure ladder**: where a curated disease stands, by its best approved option: 0 no treatment yet, 1 symptom relief, 2 slows the disease, 3 long-term control, 4 curable, 5 preventable. Only hand-checked diseases get a position.
+- **Curated summary**: two independent assessments checked against the sources in `pipeline/curated.json`. They apply only to the named disease. Trial and approval counts never determine them.
+- **Treatment** describes what care can do for someone who has the disease. Give a cure percentage only when the source reports it, in the same sentence as the treatment and the patients it covers.
+- **Prevention** describes ways to prevent the disease or reduce risk.
+- **Evidence gaps**: `curated: null` means the disease has yet to be reviewed. A `null` treatment or prevention field means the cited sources gave too little information for that assessment. A claim that no option exists needs evidence.
 
 ## Data files
 

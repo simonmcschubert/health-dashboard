@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ApprovalList from '../components/ApprovalList.astro';
 import AreaTiles from '../components/AreaTiles.astro';
+import Assessments from '../components/Assessments.astro';
 import DiseaseCard from '../components/DiseaseCard.astro';
 import HeroPath from '../components/HeroPath.astro';
-import LadderBadge from '../components/LadderBadge.astro';
 import Section from '../components/Section.astro';
 import StatCard from '../components/StatCard.astro';
 import { areas, curatedDiseases, loadDataset, mostResearched } from '../lib/data';
@@ -14,7 +14,7 @@ import { SITE } from '../lib/site';
 
 const { totals, recentApprovals } = loadDataset();
 const researched = mostResearched(9);
-const milestones = curatedDiseases();
+const reviewed = curatedDiseases();
 const areaList = areas();
 ---
 
@@ -77,20 +77,22 @@ const areaList = areas();
   </section>
 
   {
-    milestones.length > 0 && (
+    reviewed.length > 0 && (
       <Section
-        title="Where cures and prevention already exist"
-        description="Hand-checked summaries, each backed by a WHO or NHS source. More diseases will be reviewed over time."
+        title="Treatment and prevention"
+        description="We checked these summaries against WHO and NHS sources. Select a disease to see the evidence."
+        link={{ href: '/about/#assessments', label: 'How we review the evidence' }}
       >
-        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {milestones.map((d) => (
+        <ul class="card divide-y">
+          {reviewed.map((d) => (
             <li>
-              <a href={diseaseUrl(d.slug)} class="card flex h-full flex-col gap-3 p-5 transition-colors hover:bg-muted/40">
-                <div class="flex items-start justify-between gap-3">
-                  <h3 class="leading-snug font-medium">{d.name}</h3>
-                  <LadderBadge level={d.curated!.ladder} />
+              <a href={diseaseUrl(d.slug)} class="group grid gap-4 p-5 transition-colors hover:bg-muted/40 md:grid-cols-[1fr_3fr] md:gap-8">
+                <h3 class="leading-snug font-medium text-pretty text-progress-ink group-hover:underline group-hover:underline-offset-4">
+                  {d.name} <span aria-hidden="true">→</span>
+                </h3>
+                <div class="text-sm">
+                  <Assessments review={d.curated} />
                 </div>
-                <p class="text-sm text-pretty text-muted-foreground">{d.curated!.summary}</p>
               </a>
             </li>
           ))}

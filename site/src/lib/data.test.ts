@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openSiteData } from './data.ts';
+import { assessmentText, openSiteData } from './data.ts';
 
 const dataset = {
   sample: false,
@@ -58,12 +58,22 @@ function root(files: Record<string, unknown> = {}): string {
   return dir;
 }
 
-test('without pipeline output, opens the sample with nothing known', () => {
+test('without pipeline output, opens the sample with unknown trial and medicine counts', () => {
   const { dataset: data, search: rows } = openSiteData(root());
   assert.equal(data.sample, true);
   assert.ok(data.diseases.every((d) => d.trials === null && d.medicines === null));
   assert.equal(rows.length, data.diseases.length);
   assert.ok(rows.every((row) => row[2] === null && row[1] !== null));
+});
+
+test('a gap in one assessment leaves the other intact', () => {
+  const sources = dataset.diseases[0].sources;
+  const review = assessmentText({ treatment: 'Care can ease symptoms.', prevention: null, sources });
+  assert.equal(review.treatment, 'Care can ease symptoms.');
+  assert.match(review.prevention, /too little information to assess prevention/);
+  const other = assessmentText({ treatment: null, prevention: 'Vaccination reduces risk.', sources });
+  assert.match(other.treatment, /too little information to assess treatment/);
+  assert.equal(other.prevention, 'Vaccination reduces risk.');
 });
 
 test('opens pipeline output when both files are there', () => {
