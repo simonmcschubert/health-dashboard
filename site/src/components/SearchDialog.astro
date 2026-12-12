@@ -113,7 +113,7 @@ const { totals } = loadDataset();
       ? (searchStatusLabel(state) ?? '')
       : via !== null
         ? `No page of its own · see ${rows[via][0]}`
-        : 'No active trials or EU-approved medicines found';
+        : 'No page of its own';
     inner.append(title, meta);
     li.append(inner);
     return li;

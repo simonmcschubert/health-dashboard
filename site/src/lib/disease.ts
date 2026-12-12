@@ -5,13 +5,13 @@
 import { SEARCH_STATUS, type Disease, type TrialSummary } from '../../../contract/types.ts';
 import { noun, num, plural } from './format.ts';
 
-/** Where a disease stands, counting its narrower forms: an EU-approved medicine, active trials, or neither. */
+/** Matches for a disease and its narrower forms in the EMA and trial data. */
 export type Status = (typeof SEARCH_STATUS)[number];
 
 export const STATUS_LABEL: Record<Status, string> = {
-  medicines: 'Approved in the EU',
-  trials: 'In clinical trials',
-  none: 'No active research found',
+  medicines: 'EMA medicine match',
+  trials: 'Active drug trials',
+  none: 'No trial or medicine matches',
 };
 
 /** The page of a disease. Matches the route in pages/diseases/[slug].astro. */
@@ -24,7 +24,7 @@ export interface Figures {
   trials: number | null;
   /** Those trials by highest phase. Null when not known. */
   byPhase: TrialSummary['byPhase'] | null;
-  /** EU-approved medicines, grouped by active substance. Null when not known. */
+  /** Matches in EMA data, grouped by active substance. Null when not known. */
   medicines: number | null;
 }
 
@@ -48,19 +48,19 @@ export function figures(d: Disease, { direct = false } = {}): Figures {
 /** "No active trials", "1 active trial", "1,234 active trials". */
 export const trialsText = (count: number) => (count === 0 ? 'No active trials' : plural(count, 'active trial'));
 
-/** "1 medicine", "12 medicines". */
-export const medicinesText = (count: number) => plural(count, 'medicine');
+/** A zero describes our matches, not the availability of treatment. */
+export const medicinesText = (count: number) =>
+  count === 0 ? 'We found no matching medicines in EMA data' : `${plural(count, 'medicine')} matched in EMA data`;
 
 /** The unit after a bold trial count: "active trial" or "active trials". */
 export const trialsUnit = (count: number) => noun(count, 'active trial');
 
-/** One plain sentence: where this disease stands in the data. */
+/** Summary for the disease page and its metadata. */
 export function statusLine(d: Disease): string {
-  if (d.trials === null || d.medicines === null) return 'Trial and medicine figures arrive with the data pipeline.';
-  const medicines = d.medicines.length;
+  if (d.trials === null || d.medicines === null) return 'Trial and medicine figures are unknown in this sample.';
   const { total, byPhase } = d.trials;
   const parts = [
-    medicines > 0 ? `${medicinesText(medicines)} approved in the EU` : 'No medicine approved in the EU yet',
+    medicinesText(d.medicines.length),
     total > 0 ? `${plural(total, 'active drug trial')}${byPhase[3] > 0 ? `, ${num(byPhase[3])} in phase 3` : ''}` : 'No active drug trials found',
   ];
   return `${parts.join('. ')}.`;

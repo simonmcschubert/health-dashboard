@@ -30,8 +30,8 @@ const toc = [
           <h2>What this site shows</h2>
           <p>
             For each disease it shows how many drug trials are active and how far they have come, who runs them, and which
-            medicines are approved in the European Union. A few diseases also have a hand-checked summary of where things
-            stand.
+            medicines we matched in European Medicines Agency (EMA) data. A few diseases also have a hand-checked summary
+            of where things stand.
           </p>
           <p>
             {totals.activeTrials === null
@@ -54,8 +54,8 @@ const toc = [
               {sourceVersions.clinicalTrials && ` Data as of ${date(sourceVersions.clinicalTrials.slice(0, 10))}.`}
             </li>
             <li>
-              <a class="link" href="https://www.ema.europa.eu/en/medicines/download-medicine-data">European Medicines Agency</a>:
-              human medicines currently authorised in the EU, with their therapeutic areas and authorisation dates.
+              We use <a class="link" href="https://www.ema.europa.eu/en/medicines/download-medicine-data">European Medicines Agency data</a> on
+              human medicines with current EU-wide approval, their therapeutic areas and approval dates.
               {sourceVersions.ema && ` Data as of ${date(sourceVersions.ema.slice(0, 10))}.`}
             </li>
             <li>
@@ -78,7 +78,7 @@ const toc = [
           <p>
             Counts on a disease page include its more specific forms. The page for hepatitis C, for example, includes trials
             and medicines for chronic hepatitis C. The headline totals on the home page count each disease only for the data
-            registered for it directly.
+            matched to it directly.
           </p>
           <p>
             A trial counts as active when it is recruiting, about to recruit, enrolling by invitation, or still running. Its
@@ -99,8 +99,14 @@ const toc = [
           </p>
         </section>
 
-        <section id="limits">
+        <section id="limits" class="scroll-mt-20">
           <h2>What the data cannot tell you</h2>
+          <p>
+            A medicine count of zero means we found no match in EMA data for the disease or its more specific forms.
+            Treatments may still exist. EMA data leaves out{' '}
+            <a class="link" href="https://www.ema.europa.eu/en/medicines">medicines approved only by individual countries</a>.
+            We can also miss a medicine if its therapeutic area is broader than the disease or uses a different name.
+          </p>
           <ul>
             <li>Approval in the EU does not mean a medicine is available, affordable or reimbursed in every country.</li>
             <li>Prices are not shown. Many negotiated prices are confidential.</li>

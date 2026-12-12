@@ -4,8 +4,8 @@
 //
 // Null always means "not known". Only sample data (`sample: true`) has unknown
 // figures, and then all of them are unknown. Pipeline output knows every
-// figure: a disease without trials has a trial total of 0, and one without
-// medicines has an empty list.
+// figure: a disease without trial matches has a trial total of 0, and one
+// without medicine matches has an empty list.
 
 /**
  * Cure ladder, by best approved option. Used for curated diseases only, because a
@@ -70,7 +70,7 @@ export interface TrialSummary {
   list: TrialRef[];
 }
 
-/** EU-authorised medicines for a disease, grouped by active substance. */
+/** Current EU-wide approvals matched by therapeutic area, grouped by active substance. */
 export interface MedicineGroup {
   substance: string;
   /** Brand names, originator first. */
@@ -98,7 +98,7 @@ export interface Disease {
   rare: boolean;
   /** Total 0 when no active trial matched. Null when not known (sample data). */
   trials: TrialSummary | null;
-  /** Empty when no EU-approved medicine matched. Null when not known (sample data). */
+  /** Matches in EMA data, including narrower forms. Empty for no matches, null for unknown (sample data). */
   medicines: MedicineGroup[] | null;
   curated: Curated | null;
   broader: DiseaseLink[];
@@ -111,7 +111,7 @@ export interface Approval {
   name: string;
   substance: string;
   date: string;
-  /** No earlier EU-authorised medicine has this active substance. */
+  /** No earlier approval in EMA data has this active substance. */
   newSubstance: boolean;
   orphan: boolean;
   advancedTherapy: boolean;
@@ -149,7 +149,7 @@ export const SEARCH_STATUS = ['none', 'trials', 'medicines'] as const;
 
 /**
  * One row per human disease, for search: [name, slug or null, status, synonyms, via].
- * Status, counting narrower forms: 2 has EU medicines, 1 has active trials, 0 neither
+ * Status, counting narrower forms: 2 has EMA medicine matches, 1 has active trials, 0 neither
  * (see SEARCH_STATUS), null not known (sample data).
  * `via` is the row index of the nearest broader disease with a page, for diseases without one.
  */

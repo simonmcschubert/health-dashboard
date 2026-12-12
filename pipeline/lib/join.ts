@@ -203,12 +203,11 @@ export function joinData(input: JoinInput): JoinOutput {
         url: 'https://clinicaltrials.gov/',
       });
     }
-    if (diseaseMedicines) {
-      sources.push({
-        label: 'European Medicines Agency, medicines data',
-        url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
-      });
-    }
+    // The EMA dataset is also the source for a count of zero matches.
+    sources.push({
+      label: 'European Medicines Agency (EMA), EU-wide medicine approvals',
+      url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
+    });
     if (c) sources.push(...c.sources);
     const sortLinks = (links: DiseaseLink[]) => links.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 12);
     return {
