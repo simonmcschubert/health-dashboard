@@ -4,6 +4,7 @@ import { emaDate } from './text.ts';
 
 export interface Medicine {
   name: string;
+  product: string;
   substance: string;
   /** MeSH headings from EMA's "therapeutic area" field. */
   areas: string[];
@@ -38,6 +39,7 @@ export function parseEma(json: unknown): Medicine[] {
     if (!authorisedOn || !url.startsWith('https://')) continue;
     medicines.push({
       name: (row.name_of_medicine ?? '').trim(),
+      product: (row.ema_product_number ?? '').trim(),
       substance: (row.active_substance || row.international_non_proprietary_name_common_name || '').trim(),
       areas: (row.therapeutic_area_mesh ?? '')
         .split(';')

@@ -9,6 +9,7 @@ const toc = [
   ['what', 'What this site shows'],
   ['sources', 'Where the data comes from'],
   ['method', 'How diseases, trials and medicines are matched'],
+  ['timeline', 'Research timelines'],
   ['assessments', 'Treatment and prevention'],
   ['limits', 'What the data cannot tell you'],
   ['privacy', 'Privacy'],
@@ -95,6 +96,27 @@ const toc = [
             A trial counts as active when it is recruiting, about to recruit, enrolling by invitation, or still running. Its
             phase is the highest one it registers, so a phase 1/2 trial counts as phase 2. Medicines are grouped by active
             substance, so a medicine and its generics appear once.
+          </p>
+        </section>
+
+        <section id="timeline" class="scroll-mt-20">
+          <h2>Research timelines</h2>
+          <p>
+            ClinicalTrials.gov gives separate dates for when it first posted a trial record, when the trial actually
+            started and when it first posted results. We leave estimated starts out of the timeline. A results date
+            tells you when the registry made results public. It does not tell you when a journal published a paper
+            or whether the treatment worked.
+          </p>
+          <p>
+            For medicines matched by therapeutic area, we show the product’s original EU authorisation date in EMA
+            data. Approval for a particular use may have come later. Check the linked medicine record for current uses.
+          </p>
+          <p>
+            “First seen here” is when we first recorded the event in our{' '}
+            <a class="link" href={`${SITE.repo}/tree/timeline-history`}>daily snapshots</a>.
+            We started with active trials, current medicines and a year of new trial records and results across all
+            trial statuses. Earlier events may be missing. We keep events when trials or medicines leave the current
+            lists. A disappearance tells us nothing about the outcome.
           </p>
         </section>
 

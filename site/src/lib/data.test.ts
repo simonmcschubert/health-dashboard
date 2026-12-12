@@ -39,6 +39,7 @@ const dataset = {
         list: [],
       },
       medicines: [],
+      timeline: [],
       curated: null,
       broader: [],
       narrower: [],

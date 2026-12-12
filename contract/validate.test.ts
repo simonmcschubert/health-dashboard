@@ -22,6 +22,7 @@ const trials = {
       sponsor: 'Sponsor',
       sponsorKind: 'industry',
       start: '2025-03',
+      startType: 'unknown',
       interventions: ['x'],
     },
   ],
@@ -48,6 +49,7 @@ const disease = (overrides: Record<string, unknown> = {}) => ({
   rare: false,
   trials: noTrials,
   medicines: [],
+  timeline: [],
   curated: null,
   broader: [],
   narrower: [],
@@ -86,7 +88,7 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
     totals: { withMedicines: null, withTrials: null, activeTrials: null, trialsByPhase: null, newMedicines12m: null },
     germanBurden2017: null,
     recentApprovals: null,
-    diseases: [disease({ trials: null, medicines: null })],
+    diseases: [disease({ trials: null, medicines: null, timeline: null })],
     ...overrides,
   });
 
@@ -238,4 +240,16 @@ test('sample search rows have no status, because sample figures are not known', 
   const data = sampleDataset() as unknown as Dataset;
   assert.deepEqual(validateSearch([['Example', 'example-disease', null, [], null]], data), []);
   assert.match(validateSearch([['Example', 'example-disease', 0, [], null]], data).join(), /status must be null in sample data/);
+});
+
+test('timeline events have a named source, real dates, a unique identity and newest-first ordering', () => {
+  const event = { kind: 'results', title: 'Study', date: '2026-01-01', firstSeen: '2026-11-07', nct: 'NCT12345678' };
+  const check = (timeline: unknown) => validateDataset(dataset({ diseases: [disease({ timeline })] }));
+  assert.deepEqual(check([event]), []);
+  for (const invalid of [
+    null, [event, event], [{ ...event, nct: '' }], [{ ...event, firstSeen: '2026-11-08' }],
+    [{ ...event, date: '2025-02-29' }], [{ ...event, date: '2025-03' }], [{ ...event, kind: 'approval' }],
+    [event, { ...event, kind: 'start', date: '2026-02' }],
+  ]) assert.match(check(invalid).join(), /timeline/);
+  assert.match(validateDataset(sampleDataset({ diseases: [disease({ trials: null, medicines: null })] })).join(), /timeline must be null/);
 });

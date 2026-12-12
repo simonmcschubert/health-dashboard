@@ -34,6 +34,7 @@ export interface TrialRef {
   sponsorKind: SponsorKind;
   /** ISO date, possibly year-month only. */
   start: string | null;
+  startType: 'actual' | 'estimated' | 'unknown';
   interventions: string[];
 }
 
@@ -76,6 +77,16 @@ export interface BroaderDisease extends DiseaseLink {
   relatedTrials?: { count: number; examples: Source[] };
 }
 
+/** Source dates and the first day the pipeline observed each event are distinct. */
+export type TimelineEvent = {
+  date: string;
+  firstSeen: string;
+  title: string;
+} & (
+  | { kind: 'registration' | 'start' | 'results'; nct: string }
+  | { kind: 'approval'; product: string; url: string }
+);
+
 export interface Disease {
   /** Mondo ID, for example MONDO:0005231. */
   id: string;
@@ -88,6 +99,8 @@ export interface Disease {
   trials: TrialSummary | null;
   /** Matches in EMA data, including narrower forms. Empty for no matches, null for unknown (sample data). */
   medicines: MedicineGroup[] | null;
+  /** Recent events of each kind, newest first. Null for the sample. */
+  timeline: TimelineEvent[] | null;
   /** Null when this disease has not been reviewed, regardless of trials or medicines. */
   curated: Curated | null;
   broader: BroaderDisease[];

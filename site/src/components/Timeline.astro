@@ -1,0 +1,60 @@
+---
+import type { TimelineEvent } from '../lib/data';
+import { date } from '../lib/format';
+
+interface Props {
+  events: TimelineEvent[];
+}
+
+const { events } = Astro.props;
+const labels = {
+  registration: 'Trial first posted',
+  start: 'Trial started',
+  results: 'Results first posted',
+  approval: 'First EU approval of this medicine',
+};
+const preview = 4;
+---
+
+<section class="card mt-4 p-5 sm:p-6" aria-labelledby="timeline-heading">
+  <h2 id="timeline-heading" class="scroll-mt-24 font-semibold">Research timeline</h2>
+  <p class="mt-1 text-sm text-pretty text-muted-foreground">
+    {events.length
+      ? 'Up to three recent events of each kind, including more specific forms of this disease. Posted results can be positive, negative or inconclusive.'
+      : 'We found no dated events for this disease or its more specific forms.'}
+    {' '}<a class="link text-foreground" href="/about/#timeline">What the dates mean</a>
+  </p>
+  {
+    [events.slice(0, preview), events.slice(preview)].map((group, i) => {
+      if (!group.length) return null;
+      const list = (
+        <ol class="mt-4 ml-1 border-l pl-5 text-sm" start={i ? preview + 1 : 1}>
+          {group.map((event) => (
+            <li class="relative pb-5 last:pb-0 sm:flex sm:gap-5">
+              <span class="absolute top-1.5 -left-[1.55rem] size-2 rounded-full bg-progress" aria-hidden="true" />
+              <time class="shrink-0 font-medium tabular-nums sm:w-24" datetime={event.date}>{date(event.date)}</time>
+              <div class="min-w-0">
+                <p class="font-semibold text-progress-ink">{labels[event.kind]}</p>
+                <p class="mt-0.5 wrap-anywhere">{event.title}</p>
+                <p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  {event.kind === 'approval' ? (
+                    <a class="link text-foreground" href={event.url}>EMA · {event.product}</a>
+                  ) : (
+                    <a class="link text-foreground" href={`https://clinicaltrials.gov/study/${event.nct}`}>ClinicalTrials.gov · {event.nct}</a>
+                  )}
+                  <span>First seen here <time datetime={event.firstSeen}>{date(event.firstSeen)}</time></span>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      );
+      return i === 0 ? list : (
+        <details class="mt-5 border-t pt-4">
+          <summary class="cursor-pointer text-sm font-medium hover:underline">More events</summary>
+          {list}
+        </details>
+      );
+    })
+  }
+</section>

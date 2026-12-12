@@ -35,6 +35,7 @@ const disease = (trials: TrialSummary | null, medicines: number | null): Disease
   trials,
   medicines: medicines === null ? null : Array.from({ length: medicines }, () => medicine),
   curated: null,
+  timeline: trials ? [] : null,
   broader: [],
   narrower: [],
   sources: [{ label: 'Mondo', url: 'https://monarchinitiative.org/MONDO:0000001' }],
