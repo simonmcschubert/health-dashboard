@@ -13,7 +13,7 @@ const w2 = (byPhase[2] / total) * 100;
 const w3 = (byPhase[3] / total) * 100;
 ---
 
-<svg viewBox="0 0 100 6" preserveAspectRatio="none" class="h-1.5 w-full overflow-hidden rounded-full" aria-hidden="true">
+<svg viewBox="0 0 100 6" preserveAspectRatio="none" class="h-1.5 w-full overflow-hidden rounded-full" role="img" aria-label={`Phase 1: ${byPhase[1]}, phase 2: ${byPhase[2]}, phase 3: ${byPhase[3]}`}>
   <rect x="0" y="0" width="100" height="6" class="fill-muted"></rect>
   <rect x="0" y="0" width={w1} height="6" class="fill-phase-1"></rect>
   <rect x={w1} y="0" width={w2} height="6" class="fill-phase-2"></rect>
