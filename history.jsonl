@@ -1,4 +1,4 @@
-{"version":1,"asOf":"2026-12-18","versions":{"mondo":"2026-12-01","clinicalTrials":"2026-12-18T10:00:05","ema":"2026-12-18T06:02:02Z","mesh":"2025"},"count":51758}
+{"version":1,"asOf":"2026-12-19","versions":{"mondo":"2026-12-01","clinicalTrials":"2026-12-18T10:00:05","ema":"2026-12-19T06:06:22Z","mesh":"2025"},"count":51758}
 {"event":{"kind":"registration","date":"2024-07-31","title":"A Study of GC012F Injection in Subjects With Refractory Systemic Lupus Erythematosus","nct":"NCT06530849","firstSeen":"2026-12-12"},"diseases":["MONDO:0007915"]}
 {"event":{"kind":"start","date":"2024-08-22","title":"A Study of GC012F Injection in Subjects With Refractory Systemic Lupus Erythematosus","nct":"NCT06530849","firstSeen":"2026-12-12"},"diseases":["MONDO:0007915"]}
 {"event":{"kind":"registration","date":"2024-02-22","title":"An Exploratory Clinical Trial of VGN-R08b in Patients With Type II Gaucher Disease","nct":"NCT06272149","firstSeen":"2026-12-12"},"diseases":["MONDO:0018150"]}
