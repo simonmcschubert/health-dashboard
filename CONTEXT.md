@@ -21,6 +21,7 @@ The domain language of this project. Use these terms in code, docs and PRs.
 
 ## Figures
 
+- **Disability-adjusted life year (DALY)** means one year of full health lost. WHO ranks the leading causes worldwide and by region in 2023. Its totals are in thousands. The RKI study of selected causes in Germany in 2017 reports absolute years.
 - **Figure**: any number or claim the site shows about the data. Every figure traces back to a named source.
 - **Known / not known**: a figure is not known when there is no data behind it. In the data contract that is `null`, and only sample data has it. "None found" is a known figure: a trial total of 0 or an empty medicine list.
 - **Status**: matches for a disease and its narrower forms. An "EMA medicine match" takes priority over "Active drug trials". If neither matched, the status is "No trial or medicine matches" (`site/src/lib/disease.ts`).

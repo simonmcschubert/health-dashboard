@@ -76,13 +76,16 @@ const areaList = areas();
     />
   </section>
 
-  <a href="/burden/" class="card mt-4 flex flex-wrap items-center justify-between gap-2 p-5 transition-colors hover:bg-muted/40">
-    <div>
-      <h2 class="font-semibold">Where are healthy years lost?</h2>
-      <p class="mt-1 text-sm text-muted-foreground">Compare diseases and injuries in Germany using the Robert Koch Institute’s 2017 estimates.</p>
+  <section class="card mt-4 p-5">
+    <h2 class="font-semibold">Where are healthy years lost?</h2>
+    <p class="mt-1 text-sm text-muted-foreground">
+      Explore the leading causes worldwide and by region, or see a separate study of selected causes in Germany.
+    </p>
+    <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-progress-ink">
+      <a class="hover:underline" href="/global-burden/">World and regions · WHO 2023 <span aria-hidden="true">→</span></a>
+      <a class="hover:underline" href="/burden/">Germany · Robert Koch Institute 2017 <span aria-hidden="true">→</span></a>
     </div>
-    <span class="text-sm font-medium text-progress-ink">See the ranking <span aria-hidden="true">→</span></span>
-  </a>
+  </section>
 
   {
     reviewed.length > 0 && (

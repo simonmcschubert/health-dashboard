@@ -151,6 +151,12 @@ export interface BurdenCause {
   diseaseSlug?: string;
 }
 
+/** WHO Global Health Estimates, 2023. All causes first, then ranks 1–20. Share is a percentage. */
+export interface BurdenRanking {
+  region: string;
+  rows: { cause: string; dalysThousands: number; share: number; per100k: number }[];
+}
+
 export interface Dataset {
   /** True while the site runs on hand-written fixtures instead of pipeline output. */
   sample: boolean;
@@ -164,6 +170,8 @@ export interface Dataset {
   usApprovals: UsApprovals | null;
   /** German national estimates in descending order. Null in the sample. */
   germanBurden2017: BurdenCause[] | null;
+  /** Global and six WHO regional tables. Null in the sample. */
+  globalBurden2023: BurdenRanking[] | null;
 }
 
 /** What a search row's status number means: its index in this list. */

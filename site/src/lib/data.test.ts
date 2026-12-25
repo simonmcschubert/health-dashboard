@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assessmentText, openSiteData } from './data.ts';
+import globalBurden2023 from '../../../pipeline/global-burden-2023.json' with { type: 'json' };
 
 const dataset = {
   sample: false,
@@ -21,6 +22,7 @@ const dataset = {
   recentApprovals: [],
   usApprovals: { asOf: '2026-11-07', applications: [] },
   germanBurden2017: [{ rkiId: 1, cause: 'Example', dalys: 3, lower: 2, upper: 4 }],
+  globalBurden2023,
   diseases: [
     {
       id: 'MONDO:0000001',
