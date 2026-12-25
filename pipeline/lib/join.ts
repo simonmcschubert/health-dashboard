@@ -12,7 +12,9 @@ import type {
   TimelineEvent,
   TrialRef,
   TrialSummary,
+  UsApprovals,
 } from '../../contract/types.ts';
+import { minusDays } from '../../contract/timeline.ts';
 import { germanBurden } from './burden.ts';
 import { observe, timeline, type History } from './history.ts';
 import type { TimelineStudy, Trial } from './ctgov.ts';
@@ -31,6 +33,7 @@ export interface JoinInput {
   diseases: MondoTerm[];
   mesh: MeshIndex;
   medicines: Medicine[];
+  usApprovals: UsApprovals;
   trials: Trial[];
   timelineStudies?: TimelineStudy[];
   previous?: History;
@@ -141,12 +144,6 @@ function groupMedicines(medicines: Medicine[]): MedicineGroup[] {
       };
     })
     .sort((a, b) => b.firstAuthorised.localeCompare(a.firstAuthorised) || a.substance.localeCompare(b.substance));
-}
-
-export function minusDays(iso: string, days: number): string {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - days);
-  return date.toISOString().slice(0, 10);
 }
 
 export function joinData(input: JoinInput): JoinOutput {
@@ -355,6 +352,7 @@ export function joinData(input: JoinInput): JoinOutput {
     diseases: pages,
     germanBurden2017: germanBurden(link),
     recentApprovals,
+    usApprovals: input.usApprovals,
   };
   return {
     dataset,

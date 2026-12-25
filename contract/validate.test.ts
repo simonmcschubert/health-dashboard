@@ -76,6 +76,7 @@ const dataset = ({ totals, ...overrides }: Record<string, any> = {}) => {
     },
     germanBurden2017: [{ rkiId: 1, cause: 'Example', dalys: 3, lower: 2, upper: 4 }],
     recentApprovals: [],
+    usApprovals: { asOf: '2026-11-07', applications: [] },
     ...overrides,
     diseases,
   };
@@ -88,6 +89,7 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
     totals: { withMedicines: null, withTrials: null, activeTrials: null, trialsByPhase: null, newMedicines12m: null },
     germanBurden2017: null,
     recentApprovals: null,
+    usApprovals: null,
     diseases: [disease({ trials: null, medicines: null, timeline: null })],
     ...overrides,
   });
@@ -111,6 +113,20 @@ test('a complete pipeline-style dataset is valid, including diseases with no tri
   assert.deepEqual(validateDataset(dataset({ diseases: [disease({ trials, medicines })] })), []);
   assert.deepEqual(validateDataset(dataset()), []);
   assert.deepEqual(validateDataset(sampleDataset()), []);
+});
+
+test('US approvals need a dated source and unique applications in the last 365 days, newest first', () => {
+  const row = { application: 'NDA211000', date: '2026-10-10', names: [], sponsor: 'Example' };
+  const feed = { asOf: '2026-11-06', applications: [row] };
+  const errors = (usApprovals: unknown) => validateDataset(dataset({ usApprovals })).join();
+  assert.equal(errors(feed), '');
+  assert.match(validateDataset(sampleDataset({ usApprovals: feed })).join(), /usApprovals must be null/);
+  assert.match(errors(null), /must be known/);
+  assert.match(errors({ ...feed, asOf: '2026-02-29' }), /source date/);
+  for (const other of [row, { ...row, application: 'ANDA123456' }, { ...row, application: 'NDA222222', date: '2026-10-11' },
+    { ...row, application: 'BLA123456', date: '2025-11-07' }]) {
+    assert.match(errors({ ...feed, applications: [row, other] }), /US approval/);
+  }
 });
 
 test('requires a valid burden ranking only in pipeline data', () => {

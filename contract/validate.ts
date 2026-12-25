@@ -3,7 +3,7 @@
 // loads (pipeline output or the sample fixture), so neither side trusts a cast.
 // Every figure shown on the site must trace back to a named source, and a
 // figure that is not known stays null instead of being invented.
-import { eventKey, validEvent } from './timeline.ts';
+import { eventKey, minusDays, validDate, validEvent } from './timeline.ts';
 import type { Dataset, SponsorKind, TrialRef } from './types.ts';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -88,6 +88,27 @@ function checkMedicines(medicines: unknown, fail: Fail) {
     ) {
       fail('every medicine needs a substance, brand names, an ISO authorisation date, its flags and an https URL');
     }
+  }
+}
+
+function checkUsApprovals(feed: unknown, today: string, fail: Fail) {
+  if (!isObject(feed) || !validDate(feed.asOf) || !Array.isArray(feed.applications)) {
+    return fail('usApprovals needs a source date and application list');
+  }
+  if (!validDate(today)) return fail('US approvals need a valid build date');
+  const since = minusDays(today, 364);
+  const seen = new Set<string>();
+  let previous = today;
+  for (const row of feed.applications) {
+    if (!isObject(row) || typeof row.application !== 'string' || !/^(NDA|BLA)\d{6}$/.test(row.application) ||
+        seen.has(row.application) || !isText(row.sponsor) || !isTextList(row.names)) {
+      return fail('each US approval needs a unique NDA or BLA number, sponsor and list of brand names');
+    }
+    if (!validDate(row.date) || row.date < since || row.date > previous || row.date > feed.asOf) {
+      return fail('US approvals must be newest first, in the last 365 days and no later than the source date');
+    }
+    seen.add(row.application);
+    previous = row.date;
   }
 }
 
@@ -202,6 +223,7 @@ export function validateDataset(data: unknown): string[] {
   });
 
   if (known(data.germanBurden2017, 'germanBurden2017')) checkBurden(data.germanBurden2017, pages, (message) => errors.push(message));
+  if (known(data.usApprovals, 'usApprovals')) checkUsApprovals(data.usApprovals, generatedAt, (message) => errors.push(message));
   if (known(recentApprovals, 'recentApprovals')) {
     if (!Array.isArray(recentApprovals)) errors.push('"recentApprovals" must be an array or null');
     else {

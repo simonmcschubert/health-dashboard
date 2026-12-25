@@ -28,6 +28,7 @@ function run(overrides: Partial<Parameters<typeof joinData>[0]> = {}) {
     diseases: humanDiseases(parseObo(OBO)),
     mesh: parseMeshAscii(MESH),
     medicines: parseEma(EMA),
+    usApprovals: { asOf: '2026-11-07', applications: [] },
     trials: [trial, chronicTrial],
     curated,
     today: '2026-11-07',

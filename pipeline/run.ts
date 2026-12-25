@@ -7,9 +7,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { fetchTrials, normalizeStudy, timelineStudy, type FetchedTrials, type Trial } from './lib/ctgov.ts';
 import { parseEma } from './lib/ema.ts';
+import { parseFda, readFdaExport } from './lib/fda.ts';
 import { readHistory, writeHistory } from './lib/history.ts';
-import { validDate } from '../contract/timeline.ts';
-import { joinData, minusDays, type CuratedEntry } from './lib/join.ts';
+import { minusDays, validDate } from '../contract/timeline.ts';
+import { joinData, type CuratedEntry } from './lib/join.ts';
 import { parseMeshAscii } from './lib/mesh.ts';
 import { humanDiseases, parseObo } from './lib/mondo.ts';
 import { validateDataset, validateSearch } from '../contract/validate.ts';
@@ -22,6 +23,7 @@ const MESH_YEAR = '2025';
 const SOURCES = {
   mondo: { file: 'mondo.obo', url: 'http://purl.obolibrary.org/obo/mondo.obo' },
   mesh: { file: `mesh-d${MESH_YEAR}.bin`, url: `https://nlmpubs.nlm.nih.gov/projects/mesh/${MESH_YEAR}/asciimesh/d${MESH_YEAR}.bin` },
+  fda: { file: 'drugsfda.json.zip', url: 'https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip' },
   ema: { file: 'ema-medicines.json', url: 'https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json' },
 };
 const TRIALS_FILE = 'ctgov-studies.json';
@@ -81,6 +83,9 @@ async function main() {
     writeAtomic(join(RAW, TRIALS_FILE), JSON.stringify(fetched));
   }
 
+  const usApprovals = parseFda(readFdaExport(readFileSync(rawPath(SOURCES.fda.file, offline))), today);
+  log(`Drugs@FDA ${usApprovals.asOf}: ${usApprovals.applications.length} original US approvals in the last 365 days`);
+
   const mondo = parseObo(readFileSync(rawPath(SOURCES.mondo.file, offline), 'utf8'));
   const diseases = humanDiseases(mondo);
   log(`Mondo ${mondo.version}: ${diseases.length} human diseases`);
@@ -111,6 +116,7 @@ async function main() {
     diseases,
     mesh,
     medicines,
+    usApprovals,
     trials,
     curated,
     today,

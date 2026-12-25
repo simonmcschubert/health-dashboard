@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadDataset } from '../lib/data';
+import { date, monthHeading, num, plural } from '../lib/format';
+
+const { usApprovals } = loadDataset();
+const applications = usApprovals?.applications ?? [];
+const months = Map.groupBy(applications, (a) => a.date.slice(0, 7));
+---
+
+<Base
+  title="US drug approvals"
+  description="Original drug and biologics applications approved by the US FDA in the last 365 days, with links to Drugs@FDA records."
+>
+  <header class="max-w-2xl pt-12 sm:pt-16">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">US drug approvals</h1>
+    <p class="mt-3 text-lg text-pretty text-muted-foreground">
+      {usApprovals
+        ? `The US Food and Drug Administration approved ${plural(applications.length, 'original application')} for drugs and biologics in the last 365 days, according to Drugs@FDA.`
+        : 'The list of US approvals appears once the data pipeline has run.'}
+    </p>
+    <p class="mt-3 text-sm text-muted-foreground">
+      We count the first approval of each new drug application (NDA) and biologics license application (BLA) in the data.
+      We exclude abbreviated applications for generics, tentative approvals and later changes.
+      Approvals can include biosimilars and new forms of existing drugs. Check the FDA record for current product details.
+    </p>
+    <p class="mt-3 text-sm text-muted-foreground">
+      <a class="link" href="https://open.fda.gov/apis/drug/drugsfda/">Drugs@FDA via openFDA</a>{usApprovals && `, updated ${date(usApprovals.asOf)}`}.
+      We count <a class="link" href="/new-medicines/">new medicines in the EU</a> differently.
+    </p>
+  </header>
+
+  {
+    [...months].map(([month, rows]) => (
+      <section class="mt-10" aria-labelledby={`m-${month}`}>
+        <h2 id={`m-${month}`} class="mb-3 text-sm font-medium text-muted-foreground">
+          {monthHeading(`${month}-01`)} · {num(rows.length)}
+        </h2>
+        <ul class="card divide-y">
+          {rows.map((row) => (
+            <li class="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:gap-6 sm:p-5">
+              <time datetime={row.date} class="w-28 shrink-0 text-sm text-muted-foreground tabular-nums">
+                {date(row.date)}
+              </time>
+              <div class="min-w-0 flex-1 wrap-anywhere">
+                <p class="font-medium">{row.names.join(' · ') || 'Brand name not listed'}</p>
+                <p class="mt-1 text-sm text-muted-foreground">{row.sponsor}</p>
+              </div>
+              <a class="link w-fit text-sm" href={`https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=${row.application.slice(3)}`}>
+                {row.application}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

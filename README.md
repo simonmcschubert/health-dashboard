@@ -14,6 +14,7 @@ The goal is hope backed by evidence. Each page makes its point in five seconds a
 - **[Healthy years lost in Germany](docs/burden.md)** in 2017 for 19 selected causes, from the Robert Koch Institute.
 - **~31,600 active drug trials** (phases 1–3) from ClinicalTrials.gov, matched to diseases through MeSH terms.
 - **EU-wide approvals** from the [European Medicines Agency](https://www.ema.europa.eu/en/medicines), including a feed of new medicines from the last 12 months. National-only approvals are missing, and disease matching can miss medicines.
+- **US drug approvals** from the [Drugs@FDA bulk export](https://open.fda.gov/apis/drug/drugsfda/download/). Each NDA or BLA appears once if its earliest approved original submission falls in the last 365 days. The list is separate from EU totals and disease matching.
 - **Treatment and prevention** assessed separately for selected diseases using WHO and NHS sources. Cure percentages include the treatment and patient group they apply to.
 - One page per disease with trial or medicine matches or a summary (about 3,500), counting more specific forms too.
 
@@ -45,6 +46,7 @@ Mondo (diseases) ──┐
 MeSH (vocabulary) ─┤                   ┌ data/site/dataset.json ┐
 EMA (medicines) ───┼─ pipeline/run.ts ─┤                        ├─ Astro ─ site/dist/ ─ Cloudflare
 ClinicalTrials.gov ┤                   └ data/site/search.json ─┘
+Drugs@FDA ─────────┤
 RKI (2017 extract) ┘
 ```
 

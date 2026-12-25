@@ -1,5 +1,11 @@
 import type { TimelineEvent } from './types.ts';
 
+export function minusDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Preserve the registry's precision. Only a start may omit the day or month. */
 export function validDate(value: unknown, partial = false): value is string {
   if (typeof value !== 'string') return false;
