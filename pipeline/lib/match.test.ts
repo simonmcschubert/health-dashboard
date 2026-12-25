@@ -10,6 +10,7 @@ const disease = (id: string, name: string, extra: Partial<MondoTerm> = {}): Mond
   name,
   definition: null,
   exactSynonyms: [],
+  exactAbbreviations: [],
   meshEquivalent: [],
   meshOther: [],
   parents: [],
@@ -31,7 +32,7 @@ function meshIndex(records: Record<string, string[]>): MeshIndex {
   return { byName, heading, names };
 }
 
-const trial = (meshIds: string[], conditions: string[] = []) => ({ meshIds, conditions });
+const trial = (meshIds: string[], conditions: string[] = [], title = '') => ({ meshIds, conditions, title });
 
 test('a MeSH term Mondo marks as equivalent matches every disease that claims it', () => {
   const match = createMatcher(
@@ -89,6 +90,37 @@ test("a disease's own name beats another disease's synonym, and a shared synonym
   );
   assert.deepEqual(match.trial(trial([], ['Gout'])), ['MONDO:1']);
   assert.deepEqual(match.trial(trial([], ['Arthritis urica'])), []);
+});
+
+test('a trial condition can vary word hyphens only when the name is unambiguous', () => {
+  const match = createMatcher([
+    disease('1', 'HER2 positive breast carcinoma', { exactSynonyms: ['HER2 positive breast cancer'] }),
+    disease('2', 'graft-versus-host disease'),
+    disease('3', 'graft versus-host disease'),
+    disease('4', 'example', { exactSynonyms: ['ETP ALL'], exactAbbreviations: ['ETP-ALL'] }),
+  ], meshIndex({}));
+  assert.deepEqual(match.trial(trial([], ['HER2-positive Breast Cancer'])), ['1']);
+  assert.deepEqual(match.trial(trial([], ['HER2- positive breast cancer', 'HER2+ positive breast cancer'])), []);
+  assert.deepEqual(match.trial(trial([], ['graft versus host disease'])), []);
+  assert.deepEqual(match.trial(trial([], ['graft-versus-host disease'])), ['2']);
+  assert.deepEqual(match.trial(trial([], ['ETP-ALL'])), []);
+  assert.deepEqual(match.area('HER2-positive breast cancer'), []);
+});
+
+test('a unique exact abbreviation also needs a full disease name in the trial title', () => {
+  const match = createMatcher([
+    disease('1', 'non-small cell lung carcinoma', {
+      exactSynonyms: ['non-small cell lung cancer'], exactAbbreviations: ['NSCLC', 'XYZ'],
+    }),
+    disease('2', 'other disease', { exactAbbreviations: ['XYZ'], meshEquivalent: ['D2'] }),
+  ], meshIndex({}));
+  const title = 'Study in Non-Small Cell Lung Cancer (NSCLC)';
+  assert.deepEqual(match.trial(trial([], ['NSCLC'], title)), ['1']);
+  assert.deepEqual(match.trial(trial([], ['NSCLC'], 'NSCLC alone')), []);
+  assert.deepEqual(match.trial(trial([], ['NSCLC'], 'Non-small cell lung cancers')), []);
+  assert.deepEqual(match.trial(trial([], ['XYZ', 'nsclc', 'advanced NSCLC'], title)), []);
+  assert.deepEqual(match.trial(trial(['D2'], ['NSCLC'], title)), ['2']);
+  assert.deepEqual(match.area('NSCLC'), []);
 });
 
 test('EMA therapeutic areas match through their MeSH heading, or else by name; misses are listed once', () => {

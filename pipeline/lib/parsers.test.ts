@@ -12,7 +12,8 @@ test('parses Mondo terms: definition, exact synonyms, MeSH xrefs, parents, rare 
   assert.equal(release.version, '2026-11-03');
   const hcv = release.terms.get('MONDO:0005231')!;
   assert.equal(hcv.definition, 'A viral infection caused by the "hepatitis C" virus.');
-  assert.deepEqual(hcv.exactSynonyms, ['hepatitis C infection']); // abbreviations and narrow synonyms are skipped
+  assert.deepEqual(hcv.exactSynonyms, ['hepatitis C infection']);
+  assert.deepEqual(hcv.exactAbbreviations, ['NANBH']);
   assert.deepEqual(hcv.meshEquivalent, ['D006526']);
   assert.deepEqual(hcv.meshOther, ['D999999']);
   assert.deepEqual(hcv.parents, ['MONDO:0000100']);

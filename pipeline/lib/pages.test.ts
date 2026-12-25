@@ -8,6 +8,7 @@ const disease = (id: string, name: string, parents: string[] = []): MondoTerm =>
   name,
   definition: null,
   exactSynonyms: [],
+  exactAbbreviations: [],
   meshEquivalent: [],
   meshOther: [],
   parents,

@@ -8,6 +8,8 @@ export interface MondoTerm {
   name: string;
   definition: string | null;
   exactSynonyms: string[];
+  /** Kept separate so an abbreviation alone never counts as a full name. */
+  exactAbbreviations: string[];
   /** MeSH IDs Mondo marks as equivalent (source MONDO:equivalentTo). */
   meshEquivalent: string[];
   /** All other MeSH cross-references (broader, narrower or unspecified). */
@@ -49,6 +51,7 @@ export function parseObo(text: string): MondoRelease {
           name: '',
           definition: null,
           exactSynonyms: [],
+          exactAbbreviations: [],
           meshEquivalent: [],
           meshOther: [],
           parents: [],
@@ -84,8 +87,9 @@ export function parseObo(text: string): MondoRelease {
       }
       case 'synonym': {
         const match = QUOTED.exec(value);
-        if (match && /^"(?:[^"\\]|\\.)*" EXACT\b/.test(value) && !/\bABBREVIATION\b/.test(value)) {
-          term.exactSynonyms.push(unescape(match[1]));
+        if (match && /^"(?:[^"\\]|\\.)*" EXACT\b/.test(value)) {
+          const names = /\bABBREVIATION\b/.test(value) ? term.exactAbbreviations : term.exactSynonyms;
+          names.push(unescape(match[1]));
         }
         break;
       }
