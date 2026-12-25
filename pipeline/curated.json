@@ -40,5 +40,47 @@
     "treatment": "Riluzole can slow the progression of ALS. There is no cure.",
     "prevention": null,
     "sources": [{ "label": "NHS: Motor neurone disease", "url": "https://www.nhs.uk/conditions/motor-neurone-disease/" }]
+  },
+  {
+    "id": "MONDO:0004979",
+    "treatment": "Inhaled medicines can control asthma symptoms. There is no cure.",
+    "prevention": "Reducing exposure to tobacco smoke can lower the risk of developing asthma.",
+    "sources": [{ "label": "WHO fact sheet: Asthma", "url": "https://www.who.int/news-room/fact-sheets/detail/asthma" }]
+  },
+  {
+    "id": "MONDO:0007254",
+    "treatment": "Depending on the cancer type and how far it has spread, treatment can combine surgery, radiotherapy and medicines to reduce the risk of it coming back.",
+    "prevention": "Alcohol and tobacco use can raise risk. Most women who develop breast cancer have no known risk factor they can change.",
+    "sources": [{ "label": "WHO fact sheet: Breast cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/breast-cancer" }]
+  },
+  {
+    "id": "MONDO:0002974",
+    "treatment": "Early cervical cancer can be cured with prompt treatment. Options include surgery, radiotherapy and chemotherapy.",
+    "prevention": "HPV vaccination can prevent cervical cancer. Screening can find precancerous changes so they can be treated before cancer develops.",
+    "sources": [{ "label": "WHO fact sheet: Cervical cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer" }]
+  },
+  {
+    "id": "MONDO:0005812",
+    "treatment": "Most people recover from seasonal flu on their own. WHO recommends prompt antiviral treatment for people with severe symptoms or at high risk of complications.",
+    "prevention": "Annual vaccination helps prevent seasonal flu. Protection fades over time.",
+    "sources": [{ "label": "WHO fact sheet: Seasonal influenza", "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" }]
+  },
+  {
+    "id": "MONDO:0008903",
+    "treatment": "Treatment depends on the type and stage of lung cancer. Options include surgery, radiotherapy, chemotherapy, targeted medicines and immunotherapy.",
+    "prevention": "Avoiding tobacco smoke, including secondhand smoke, lowers the risk of lung cancer.",
+    "sources": [{ "label": "WHO fact sheet: Lung cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/lung-cancer" }]
+  },
+  {
+    "id": "MONDO:0005136",
+    "treatment": "Antimalarial medicines can cure malaria. Prompt treatment can prevent severe illness.",
+    "prevention": "Insecticide-treated nets and preventive medicines reduce risk. WHO also recommends vaccination for children in areas with moderate to high transmission of P. falciparum malaria.",
+    "sources": [{ "label": "WHO fact sheet: Malaria", "url": "https://www.who.int/news-room/fact-sheets/detail/malaria" }]
+  },
+  {
+    "id": "MONDO:0005148",
+    "treatment": "Diet and physical activity help manage blood sugar. Some people also need medicines such as metformin or insulin.",
+    "prevention": "Regular physical activity and a healthy diet can prevent or delay type 2 diabetes.",
+    "sources": [{ "label": "WHO fact sheet: Diabetes", "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes" }]
   }
 ]

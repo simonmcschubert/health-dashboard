@@ -1,0 +1,26 @@
+---
+import Assessments from './Assessments.astro';
+import type { curatedDiseases } from '../lib/data';
+import { diseaseUrl } from '../lib/disease';
+
+interface Props {
+  reviewed: ReturnType<typeof curatedDiseases>;
+}
+
+const { reviewed } = Astro.props;
+---
+
+<ul class="card divide-y">
+  {reviewed.map((d) => (
+    <li>
+      <a href={diseaseUrl(d.slug)} class="group grid gap-4 p-5 transition-colors hover:bg-muted/40 md:grid-cols-[1fr_3fr] md:gap-8">
+        <h3 class="leading-snug font-medium text-pretty text-progress-ink group-hover:underline group-hover:underline-offset-4">
+          {d.name} <span aria-hidden="true">→</span>
+        </h3>
+        <div class="text-sm">
+          <Assessments review={d.curated} />
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -2,19 +2,19 @@
 import Base from '../layouts/Base.astro';
 import ApprovalList from '../components/ApprovalList.astro';
 import AreaTiles from '../components/AreaTiles.astro';
-import Assessments from '../components/Assessments.astro';
+import ReviewedList from '../components/ReviewedList.astro';
 import DiseaseCard from '../components/DiseaseCard.astro';
 import HeroPath from '../components/HeroPath.astro';
 import Section from '../components/Section.astro';
 import StatCard from '../components/StatCard.astro';
 import { areas, curatedDiseases, loadDataset, mostResearched } from '../lib/data';
-import { diseaseUrl } from '../lib/disease';
 import { figure, num } from '../lib/format';
 import { SITE } from '../lib/site';
 
 const { totals, recentApprovals } = loadDataset();
 const researched = mostResearched(9);
 const reviewed = curatedDiseases();
+const previewCount = 4;
 const areaList = areas();
 ---
 
@@ -91,20 +91,15 @@ const areaList = areas();
         description="We checked these summaries against WHO and NHS sources. Select a disease to see the evidence."
         link={{ href: '/about/#assessments', label: 'How we review the evidence' }}
       >
-        <ul class="card divide-y">
-          {reviewed.map((d) => (
-            <li>
-              <a href={diseaseUrl(d.slug)} class="group grid gap-4 p-5 transition-colors hover:bg-muted/40 md:grid-cols-[1fr_3fr] md:gap-8">
-                <h3 class="leading-snug font-medium text-pretty text-progress-ink group-hover:underline group-hover:underline-offset-4">
-                  {d.name} <span aria-hidden="true">→</span>
-                </h3>
-                <div class="text-sm">
-                  <Assessments review={d.curated} />
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ReviewedList reviewed={reviewed.slice(0, previewCount)} />
+        {reviewed.length > previewCount && (
+          <details class="mt-3">
+            <summary class="w-fit cursor-pointer py-2 text-sm font-medium text-progress-ink hover:underline">
+              {num(reviewed.length - previewCount)} more treatment and prevention summaries
+            </summary>
+            <ReviewedList reviewed={reviewed.slice(previewCount)} />
+          </details>
+        )}
       </Section>
     )
   }
