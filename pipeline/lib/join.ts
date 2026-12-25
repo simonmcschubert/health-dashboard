@@ -16,6 +16,7 @@ import type {
 } from '../../contract/types.ts';
 import { minusDays } from '../../contract/timeline.ts';
 import { germanBurden } from './burden.ts';
+import globalBurden2023 from '../global-burden-2023.json' with { type: 'json' };
 import { observe, timeline, type History } from './history.ts';
 import type { TimelineStudy, Trial } from './ctgov.ts';
 import type { Medicine } from './ema.ts';
@@ -351,6 +352,7 @@ export function joinData(input: JoinInput): JoinOutput {
     },
     diseases: pages,
     germanBurden2017: germanBurden(link),
+    globalBurden2023,
     recentApprovals,
     usApprovals: input.usApprovals,
   };

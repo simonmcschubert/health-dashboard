@@ -11,6 +11,7 @@ export function GET({ site }: APIContext) {
     '/',
     '/diseases/',
     '/burden/',
+    '/global-burden/',
     '/new-medicines/',
     '/us-approvals/',
     '/about/',

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Dataset, SearchRow } from './types.ts';
 import { validateDataset, validateSearch } from './validate.ts';
+import globalBurden2023 from '../pipeline/global-burden-2023.json' with { type: 'json' };
 
 const trials = {
   total: 1,
@@ -75,6 +76,7 @@ const dataset = ({ totals, ...overrides }: Record<string, any> = {}) => {
       ...totals,
     },
     germanBurden2017: [{ rkiId: 1, cause: 'Example', dalys: 3, lower: 2, upper: 4 }],
+    globalBurden2023,
     recentApprovals: [],
     usApprovals: { asOf: '2026-11-07', applications: [] },
     ...overrides,
@@ -88,6 +90,7 @@ const sampleDataset = (overrides: Record<string, any> = {}) =>
     sample: true,
     totals: { withMedicines: null, withTrials: null, activeTrials: null, trialsByPhase: null, newMedicines12m: null },
     germanBurden2017: null,
+    globalBurden2023: null,
     recentApprovals: null,
     usApprovals: null,
     diseases: [disease({ trials: null, medicines: null, timeline: null })],
@@ -126,6 +129,28 @@ test('US approvals need a dated source and unique applications in the last 365 d
   for (const other of [row, { ...row, application: 'ANDA123456' }, { ...row, application: 'NDA222222', date: '2026-10-11' },
     { ...row, application: 'BLA123456', date: '2025-11-07' }]) {
     assert.match(errors({ ...feed, applications: [row, other] }), /US approval/);
+  }
+});
+
+test('requires complete WHO rankings with totals, shares and rates in pipeline data only', () => {
+  const errors = (globalBurden2023: unknown) => validateDataset(dataset({ globalBurden2023 })).join();
+  assert.equal(errors(globalBurden2023), '');
+  assert.match(validateDataset(sampleDataset({ globalBurden2023 })).join(), /globalBurden2023 must be null/);
+  assert.match(errors(null), /must be known/);
+  assert.match(errors(globalBurden2023.slice(1)), /WHO/);
+  const [global, ...regions] = globalBurden2023;
+  const [total, first, second, ...rest] = global.rows;
+  assert.equal(first.cause, 'Ischaemic heart disease');
+  assert.equal(first.dalysThousands, 212040.176978808);
+  assert.equal(regions.at(-1)!.rows[1].cause, 'Stroke');
+  for (const rows of [
+    global.rows.slice(1),
+    [total, second, first, ...rest],
+    [total, first, first, ...rest],
+    [total, { ...first, share: 99 }, second, ...rest],
+    [total, { ...first, per100k: -1 }, second, ...rest],
+  ]) {
+    assert.match(errors([{ region: 'Global', rows }, ...regions]), /WHO/);
   }
 });
 

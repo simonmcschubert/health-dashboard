@@ -11,6 +11,7 @@ The goal is hope backed by evidence. Each page makes its point in five seconds a
 ## What it covers
 
 - **23,000+ human diseases** from the Mondo Disease Ontology, all searchable.
+- **[Healthy years lost worldwide](docs/global-burden.md)** in 2023, with the 20 leading causes worldwide and in each of six WHO regions.
 - **[Healthy years lost in Germany](docs/burden.md)** in 2017 for 19 selected causes, from the Robert Koch Institute.
 - **~31,600 active drug trials** (phases 1–3) from ClinicalTrials.gov, matched to diseases through MeSH terms.
 - **EU-wide approvals** from the [European Medicines Agency](https://www.ema.europa.eu/en/medicines), including a feed of new medicines from the last 12 months. National-only approvals are missing, and disease matching can miss medicines.
@@ -47,6 +48,7 @@ MeSH (vocabulary) ─┤                   ┌ data/site/dataset.json ┐
 EMA (medicines) ───┼─ pipeline/run.ts ─┤                        ├─ Astro ─ site/dist/ ─ Cloudflare
 ClinicalTrials.gov ┤                   └ data/site/search.json ─┘
 Drugs@FDA ─────────┤
+WHO (2023 extract) ┤
 RKI (2017 extract) ┘
 ```
 

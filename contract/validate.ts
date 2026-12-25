@@ -131,6 +131,33 @@ function checkBurden(rows: unknown, pages: Set<string>, fail: Fail) {
   }
 }
 
+function checkGlobalBurden(tables: unknown, fail: Fail) {
+  const regions = [
+    'Global', 'WHO African Region', 'WHO Region of the Americas', 'WHO South-East Asia Region',
+    'WHO European Region', 'WHO Eastern Mediterranean Region', 'WHO Western Pacific Region',
+  ];
+  if (!Array.isArray(tables) || tables.length !== regions.length) return fail('expected global and six regional WHO rankings');
+  for (const [index, region] of regions.entries()) {
+    const table = tables[index];
+    if (table?.region !== region || !Array.isArray(table.rows) || table.rows.length !== 21 || table.rows[0]?.cause !== 'All Causes') {
+      return fail(`WHO ranking for ${region} needs the total and 20 causes`);
+    }
+    const seen = new Set<string>();
+    let previous = Infinity;
+    for (const row of table.rows) {
+      if (!isText(row?.cause) || seen.has(row.cause) || row.dalysThousands > previous) {
+        return fail(`WHO causes for ${region} must be unique and ranked by descending DALYs`);
+      }
+      if (![row.dalysThousands, row.share, row.per100k].every((v) => Number.isFinite(v) && v > 0) ||
+          Math.abs(row.share - 100 * row.dalysThousands / table.rows[0].dalysThousands) > 0.000001) {
+        return fail(`WHO estimates for ${region} need positive DALYs, rate and share consistent with the total`);
+      }
+      seen.add(row.cause);
+      previous = row.dalysThousands;
+    }
+  }
+}
+
 function checkTimeline(events: unknown, today: string, fail: Fail) {
   if (!Array.isArray(events)) return fail('timeline must be a list or null');
   const seen = new Set<string>();
@@ -223,6 +250,7 @@ export function validateDataset(data: unknown): string[] {
   });
 
   if (known(data.germanBurden2017, 'germanBurden2017')) checkBurden(data.germanBurden2017, pages, (message) => errors.push(message));
+  if (known(data.globalBurden2023, 'globalBurden2023')) checkGlobalBurden(data.globalBurden2023, (message) => errors.push(message));
   if (known(data.usApprovals, 'usApprovals')) checkUsApprovals(data.usApprovals, generatedAt, (message) => errors.push(message));
   if (known(recentApprovals, 'recentApprovals')) {
     if (!Array.isArray(recentApprovals)) errors.push('"recentApprovals" must be an array or null');
