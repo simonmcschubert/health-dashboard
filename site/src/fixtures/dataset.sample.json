@@ -1,8 +1,8 @@
 {
   "sample": true,
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-25",
   "sourceVersions": { "mondo": null, "clinicalTrials": null, "ema": null, "mesh": null },
-  "totals": { "humanDiseases": 7, "diseasePages": 7, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
+  "totals": { "humanDiseases": 14, "diseasePages": 14, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
   "recentApprovals": null,
   "germanBurden2017": null,
   "diseases": [
@@ -138,6 +138,139 @@
       "broader": [],
       "narrower": [],
       "sources": [{ "label": "WHO fact sheet: HIV and AIDS", "url": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids" }]
+    },
+    {
+      "id": "MONDO:0004979",
+      "slug": "asthma",
+      "name": "Asthma",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Inhaled medicines can control asthma symptoms. There is no cure.",
+        "prevention": "Reducing exposure to tobacco smoke can lower the risk of developing asthma.",
+        "sources": [{ "label": "WHO fact sheet: Asthma", "url": "https://www.who.int/news-room/fact-sheets/detail/asthma" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Asthma", "url": "https://www.who.int/news-room/fact-sheets/detail/asthma" }]
+    },
+    {
+      "id": "MONDO:0007254",
+      "slug": "breast-cancer",
+      "name": "Breast cancer",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Depending on the cancer type and how far it has spread, treatment can combine surgery, radiotherapy and medicines to reduce the risk of it coming back.",
+        "prevention": "Alcohol and tobacco use can raise risk. Most women who develop breast cancer have no known risk factor they can change.",
+        "sources": [{ "label": "WHO fact sheet: Breast cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/breast-cancer" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Breast cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/breast-cancer" }]
+    },
+    {
+      "id": "MONDO:0002974",
+      "slug": "cervical-cancer",
+      "name": "Cervical cancer",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Early cervical cancer can be cured with prompt treatment. Options include surgery, radiotherapy and chemotherapy.",
+        "prevention": "HPV vaccination can prevent cervical cancer. Screening can find precancerous changes so they can be treated before cancer develops.",
+        "sources": [{ "label": "WHO fact sheet: Cervical cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Cervical cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer" }]
+    },
+    {
+      "id": "MONDO:0005812",
+      "slug": "influenza",
+      "name": "Influenza",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Most people recover from seasonal flu on their own. WHO recommends prompt antiviral treatment for people with severe symptoms or at high risk of complications.",
+        "prevention": "Annual vaccination helps prevent seasonal flu. Protection fades over time.",
+        "sources": [{ "label": "WHO fact sheet: Seasonal influenza", "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Seasonal influenza", "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" }]
+    },
+    {
+      "id": "MONDO:0008903",
+      "slug": "lung-cancer",
+      "name": "Lung cancer",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Treatment depends on the type and stage of lung cancer. Options include surgery, radiotherapy, chemotherapy, targeted medicines and immunotherapy.",
+        "prevention": "Avoiding tobacco smoke, including secondhand smoke, lowers the risk of lung cancer.",
+        "sources": [{ "label": "WHO fact sheet: Lung cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/lung-cancer" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Lung cancer", "url": "https://www.who.int/news-room/fact-sheets/detail/lung-cancer" }]
+    },
+    {
+      "id": "MONDO:0005136",
+      "slug": "malaria",
+      "name": "Malaria",
+      "definition": null,
+      "synonyms": [],
+      "rare": true,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Antimalarial medicines can cure malaria. Prompt treatment can prevent severe illness.",
+        "prevention": "Insecticide-treated nets and preventive medicines reduce risk. WHO also recommends vaccination for children in areas with moderate to high transmission of P. falciparum malaria.",
+        "sources": [{ "label": "WHO fact sheet: Malaria", "url": "https://www.who.int/news-room/fact-sheets/detail/malaria" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Malaria", "url": "https://www.who.int/news-room/fact-sheets/detail/malaria" }]
+    },
+    {
+      "id": "MONDO:0005148",
+      "slug": "type-2-diabetes-mellitus",
+      "name": "Type 2 diabetes mellitus",
+      "definition": null,
+      "synonyms": [],
+      "rare": false,
+      "trials": null,
+      "medicines": null,
+      "timeline": null,
+      "curated": {
+        "treatment": "Diet and physical activity help manage blood sugar. Some people also need medicines such as metformin or insulin.",
+        "prevention": "Regular physical activity and a healthy diet can prevent or delay type 2 diabetes.",
+        "sources": [{ "label": "WHO fact sheet: Diabetes", "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes" }]
+      },
+      "broader": [],
+      "narrower": [],
+      "sources": [{ "label": "WHO fact sheet: Diabetes", "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes" }]
     }
   ]
 }
