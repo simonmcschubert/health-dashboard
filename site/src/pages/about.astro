@@ -12,6 +12,7 @@ const toc = [
   ['timeline', 'Research timelines'],
   ['assessments', 'Treatment and prevention'],
   ['limits', 'What the data cannot tell you'],
+  ['corrections', 'Report an error'],
   ['privacy', 'Privacy'],
   ['licence', 'Licences and credits'],
 ];
@@ -71,7 +72,7 @@ const toc = [
             </li>
             <li>Reviewed summaries cite their source on each page, mostly WHO fact sheets and the NHS.</li>
           </ul>
-          <p>The data is rebuilt every day. Every page lists its sources.</p>
+          <p>We check for updates daily. The date at the bottom of each page shows the last published build.</p>
         </section>
 
         <section id="method" class="scroll-mt-20">
@@ -147,18 +148,32 @@ const toc = [
           <ul>
             <li>Approval in the EU does not mean a medicine is available, affordable or reimbursed in every country.</li>
             <li>Prices are not shown. Many negotiated prices are confidential.</li>
-            <li>A trial count measures research activity, not how promising the research is. Most trials do not lead to a new medicine.</li>
+            <li>Trial counts measure research activity. They cannot tell us whether a treatment works or will be approved.</li>
             <li>Trials not registered on ClinicalTrials.gov are missing, as is research before the first trial in people.</li>
             <li>Matching by MeSH terms misses some trials, especially those registered only under broad or unusual condition names.</li>
             <li>Approvals outside the EU, such as by the U.S. FDA, are not included yet.</li>
           </ul>
         </section>
 
-        <section id="privacy">
+        <section id="corrections" class="scroll-mt-20">
+          <h2>Report an error</h2>
+          <p>{SITE.publisher} publishes {SITE.name}. If you spot a mistake, include the page link, what looks wrong and a source we can check.</p>
+          <p>
+            <strong>Reports are public.</strong> Leave out personal health details, names of patients and medical records.
+          </p>
+          <p><a class="link" href={`${SITE.repo}/issues/new?template=correction.md`}>Report an error on GitHub Issues</a> (GitHub account required).</p>
+        </section>
+
+        <section id="privacy" class="scroll-mt-20">
           <h2>Privacy</h2>
           <p>
-            No cookies, no analytics, no tracking and no third-party requests. The site is a set of static pages; search runs
-            in your browser.
+            We use no cookies, analytics or tracking. Search runs in your browser. The words you type stay on your device.
+            Opening a disease page requests its address from our host, Cloudflare.
+          </p>
+          <p>
+            Cloudflare processes request information such as your IP address to deliver and protect the site.
+            See <a class="link" href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.
+            Links to GitHub and our sources take you to other sites with their own privacy policies.
           </p>
         </section>
 

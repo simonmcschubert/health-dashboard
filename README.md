@@ -1,4 +1,6 @@
-# Health Dashboard (working title)
+# Health Dashboard
+
+[Visit the public beta](https://health-dashboard.simonmcschubert.workers.dev/) · [Report a data error](https://health-dashboard.simonmcschubert.workers.dev/about/#corrections)
 
 A fast, minimal public site that tracks progress toward curing every disease. It shows who is working on each one, how far new treatments have come, and which medicines matched in European Medicines Agency data.
 
@@ -25,7 +27,7 @@ The goal is hope backed by evidence. Each page makes its point in five seconds a
 
 ## Getting started
 
-Requires Node.js 22 (see `.nvmrc`).
+Requires Node.js 22.23.4 or newer in the 22 series (see `.nvmrc`).
 
 ```sh
 npm ci
@@ -66,11 +68,11 @@ Local runs use the local snapshot. To start from the published history in a fres
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Secret | API token from the "Edit Cloudflare Workers" template |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
-| `SITE_URL` | Variable (optional) | Public URL, for canonical links, the sitemap and a post-deploy check |
+| `SITE_URL` | Variable | `https://health-dashboard.simonmcschubert.workers.dev` for canonical links, the sitemap and the post-deploy check |
 
 Keep Bot Fight Mode and challenges off for the site: they set cookies.
 
-Until the site has its final name, `site/public/_headers` sends `X-Robots-Tag: noindex` so search engines leave it out. Remove that line at launch.
+The public beta allows indexing. Sample builds include a `noindex` meta tag. After a credential change, run **Data and deploy** on `main` and check that both deployment and the live crawl pass.
 
 ## Layout
 
