@@ -79,8 +79,13 @@ const toc = [
           <h2>How diseases, trials and medicines are matched</h2>
           <p>
             ClinicalTrials.gov tags each trial with MeSH terms for its conditions, and the EMA lists MeSH terms for each
-            medicine’s therapeutic area. Mondo links many diseases to MeSH terms. Where no link exists, names and synonyms are
-            matched exactly. Nothing is matched by guesswork or AI.
+            medicine’s therapeutic area. We use Mondo’s links to those terms, disease names and exact synonyms.
+          </p>
+          <p>
+            If no MeSH term matches a trial, we check the registered condition names. We treat spaces and hyphens
+            between words alike when only one disease matches. For an abbreviation such as NSCLC, we also require a
+            unique Mondo abbreviation and the full disease name, such as non-small cell lung cancer, in the trial title.
+            We never match a trial from its title alone.
           </p>
           <p>
             Counts on a disease page include its more specific forms. The page for hepatitis C, for example, includes trials

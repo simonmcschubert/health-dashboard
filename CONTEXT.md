@@ -15,7 +15,7 @@ The domain language of this project. Use these terms in code, docs and PRs.
 - **Medicine match**: a medicine with current EU-wide approval in European Medicines Agency (EMA) data whose therapeutic area we matched to a disease. Disease counts group matches by active substance. Matching can miss medicines, and the [EMA data](https://www.ema.europa.eu/en/medicines) excludes national-only approvals. A zero says nothing about whether treatment exists.
 - **New medicine**: a current EU-wide approval in EMA data from the last 12 months, leaving out generics and biosimilars. It brings a **new active substance** when no earlier approval in the data had that substance.
 - **Roll-up**: the counts on a disease page include its narrower forms. **Direct** counts include only what is registered for exactly that disease. Home page totals use direct counts.
-- **Matching**: connecting trials and medicines to diseases through MeSH terms, or, for a trial without a MeSH match, its exact condition names. No AI and no guesswork.
+- **Matching**: connecting trials and medicines to diseases through MeSH terms. For trials with no MeSH match, use registered condition names. Allow unambiguous word hyphen variants. A Mondo abbreviation needs a unique match and a full disease name in the trial title. Search aliases stay separate.
 - **Related evidence**: direct matches to a broader Mondo term, shown separately from the disease's figures. Each trial or active substance group appears under at most one parent, excluding any already counted for the disease or its narrower forms.
 
 ## Figures

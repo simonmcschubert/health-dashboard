@@ -1,5 +1,5 @@
 // Matches trials and EU medicines to diseases through MeSH, and trials without a MeSH
-// match by their exact condition names, so every match is deterministic and explainable.
+// match by their registered conditions, so every match is deterministic and explainable.
 // No AI and no fuzzy matching: every match follows one of the rules below, in order.
 //
 // A MeSH descriptor means a disease when
@@ -16,8 +16,8 @@ import type { MondoTerm } from './mondo.ts';
 import { normalize, uninvertMeshName } from './text.ts';
 
 export interface DiseaseMatcher {
-  /** Mondo IDs a trial is registered for: by the MeSH terms NLM assigned, or else by its exact condition names. */
-  trial(trial: Pick<Trial, 'meshIds' | 'conditions'>): string[];
+  /** Mondo IDs a trial is registered for, preferring the MeSH terms NLM assigned. */
+  trial(trial: Pick<Trial, 'meshIds' | 'conditions' | 'title'>): string[];
   /** Mondo IDs an EMA therapeutic area means. EMA names areas after MeSH headings. */
   area(area: string): string[];
   /** EMA therapeutic areas asked about so far that matched no disease, sorted. */
@@ -29,6 +29,14 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   if (list) list.push(value);
   else map.set(key, [value]);
 }
+
+function addUnique<T>(map: Map<string, T | null>, key: string, value: T) {
+  if (!map.has(key)) map.set(key, value);
+  else if (map.get(key) !== value) map.set(key, null);
+}
+
+// Only hyphens joining two words. Keep trailing minus signs and other markers.
+const spaced = (key: string) => key.replace(/(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])/gu, ' ');
 
 export function createMatcher(diseases: MondoTerm[], mesh: MeshIndex): DiseaseMatcher {
   const equivalent = new Map<string, string[]>();
@@ -46,11 +54,35 @@ export function createMatcher(diseases: MondoTerm[], mesh: MeshIndex): DiseaseMa
     for (const synonym of d.exactSynonyms) {
       const key = normalize(synonym);
       if (labels.has(key)) continue;
-      if (!names.has(key)) names.set(key, d.id);
-      else if (names.get(key) !== d.id) names.set(key, null);
+      addUnique(names, key, d.id);
     }
   }
   const byName = (name: string): string | null => names.get(normalize(name)) ?? null;
+
+  // These fallbacks apply to trial conditions only, never to EMA areas or MeSH.
+  const variants = new Map<string, string | null>();
+  const abbreviations = new Map<string, MondoTerm | null>();
+  for (const d of diseases) {
+    for (const name of [d.name, ...d.exactSynonyms]) addUnique(variants, spaced(normalize(name)), d.id);
+    for (const code of d.exactAbbreviations) addUnique(abbreviations, spaced(normalize(code)), d);
+  }
+  function byCondition(condition: string, title: string) {
+    const key = normalize(condition);
+    if (names.has(key)) return names.get(key);
+    const variant = spaced(key);
+    // ETP-ALL is an abbreviation even though Mondo also lists “ETP ALL” as a synonym.
+    if (!abbreviations.has(variant)) return variants.get(variant);
+    const d = abbreviations.get(variant);
+    if (!d || variants.has(variant)) return null;
+    if (!/^[A-Z][A-Z0-9]{2,}$/.test(condition) || !d.exactAbbreviations.includes(condition)) return null;
+    // Require a separate, unambiguous expansion written out in the brief title.
+    const words = ' ' + spaced(normalize(title)).replace(/[(),.:;/]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    return [d.name, ...d.exactSynonyms].some((name) => {
+      const full = spaced(normalize(name));
+      return full.includes(' ') && !abbreviations.has(full) && variants.get(full) === d.id && words.includes(` ${full} `);
+    }) ? d.id : null;
+  }
+
   /** MeSH writes many names inverted, so try the name as written, then in natural order. */
   const byMeshName = (name: string): string | null => {
     const inverted = uninvertMeshName(name);
@@ -83,11 +115,11 @@ export function createMatcher(diseases: MondoTerm[], mesh: MeshIndex): DiseaseMa
   const unmatched = new Set<string>();
 
   return {
-    trial({ meshIds, conditions }) {
+    trial({ meshIds, conditions, title }) {
       const ids = new Set(meshIds.flatMap(forMesh));
       if (ids.size === 0) {
         for (const condition of conditions) {
-          const id = byName(condition);
+          const id = byCondition(condition, title);
           if (id) ids.add(id);
         }
       }
