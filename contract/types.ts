@@ -123,6 +123,12 @@ export interface Approval {
   diseases: DiseaseLink[];
 }
 
+/** Earliest approved original submission for each US NDA or BLA in Drugs@FDA. */
+export interface UsApprovals {
+  asOf: string;
+  applications: { application: string; date: string; names: string[]; sponsor: string }[];
+}
+
 export interface Totals {
   humanDiseases: number;
   diseasePages: number;
@@ -154,6 +160,8 @@ export interface Dataset {
   diseases: Disease[];
   /** Null when not known (sample data). */
   recentApprovals: Approval[] | null;
+  /** Separate from EU medicine matches and counts. Null in the sample. */
+  usApprovals: UsApprovals | null;
   /** German national estimates in descending order. Null in the sample. */
   germanBurden2017: BurdenCause[] | null;
 }

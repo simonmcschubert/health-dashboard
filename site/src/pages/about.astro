@@ -61,6 +61,11 @@ const toc = [
               {sourceVersions.ema && ` Data as of ${date(sourceVersions.ema.slice(0, 10))}.`}
             </li>
             <li>
+              <a class="link" href="https://open.fda.gov/apis/drug/drugsfda/">Drugs@FDA via openFDA</a> provides
+              the <a class="link" href="/us-approvals/">US drug approvals</a> list. It covers original applications
+              for drugs and many biologics. We show the brand names and sponsor listed in the latest download.
+            </li>
+            <li>
               <a class="link" href="https://www.nlm.nih.gov/mesh/meshhome.html">Medical Subject Headings (MeSH)</a>
               {sourceVersions.mesh && ` ${sourceVersions.mesh}`}: the shared vocabulary used to connect trials and medicines to
               diseases.
@@ -156,7 +161,7 @@ const toc = [
             <li>Trial counts measure research activity. They cannot tell us whether a treatment works or will be approved.</li>
             <li>Trials not registered on ClinicalTrials.gov are missing, as is research before the first trial in people.</li>
             <li>Matching by MeSH terms misses some trials, especially those registered only under broad or unusual condition names.</li>
-            <li>Approvals outside the EU, such as by the U.S. FDA, are not included yet.</li>
+            <li>US approvals are separate from disease counts and timelines. A first approval does not tell us whether a product is still sold.</li>
           </ul>
         </section>
 
@@ -188,6 +193,7 @@ const toc = [
             <li>Disease names and definitions from the Mondo Disease Ontology, licensed CC BY 4.0.</li>
             <li>Trial data from ClinicalTrials.gov, U.S. National Library of Medicine.</li>
             <li>Medicine data from the European Medicines Agency, reproduced with acknowledgement of the source.</li>
+            <li>US approval data from the U.S. Food and Drug Administration via <a class="link" href="https://open.fda.gov/">openFDA</a>.</li>
             <li>MeSH from the U.S. National Library of Medicine.</li>
             <li>
               German disease burden estimates from the Robert Koch Institute, translated and ranked

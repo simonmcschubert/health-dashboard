@@ -12,6 +12,7 @@ export function GET({ site }: APIContext) {
     '/diseases/',
     '/burden/',
     '/new-medicines/',
+    '/us-approvals/',
     '/about/',
     ...LETTERS.filter((l) => letters.has(l)).map((l) => `/browse/${l.toLowerCase()}/`),
     ...diseases.map((d) => diseaseUrl(d.slug)),

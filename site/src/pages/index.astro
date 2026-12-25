@@ -112,6 +112,7 @@ const areaList = areas();
         link={{ href: '/new-medicines/', label: `All ${num(recentApprovals.length)} from the last 12 months` }}
       >
         <ApprovalList approvals={recentApprovals.slice(0, 5)} />
+        <p class="mt-4 text-sm"><a class="link" href="/us-approvals/">Explore US drug approvals from the FDA</a></p>
       </Section>
     )
   }

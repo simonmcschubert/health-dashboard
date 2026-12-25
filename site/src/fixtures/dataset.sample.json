@@ -4,6 +4,7 @@
   "sourceVersions": { "mondo": null, "clinicalTrials": null, "ema": null, "mesh": null },
   "totals": { "humanDiseases": 14, "diseasePages": 14, "withMedicines": null, "withTrials": null, "activeTrials": null, "trialsByPhase": null, "newMedicines12m": null },
   "recentApprovals": null,
+  "usApprovals": null,
   "germanBurden2017": null,
   "diseases": [
     {
