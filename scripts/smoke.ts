@@ -43,7 +43,12 @@ async function main() {
       }
       pages += 1;
       if (!response.headers.get('content-security-policy')) fail('missing Content-Security-Policy header');
+      if (/\bnoindex\b/i.test(response.headers.get('x-robots-tag') ?? '')) fail('search indexing disabled');
       const html = await response.text();
+      const site = remote ?? process.env.SITE_URL;
+      if (site && !html.includes(`<link rel="canonical" href="${new URL(path, site).href}"`)) {
+        fail('missing or incorrect canonical URL');
+      }
       for (const match of html.matchAll(/\b(?:href|src)="(\/[^"#?]*)/g)) {
         if (!seen.has(match[1])) queue.push(match[1]);
       }

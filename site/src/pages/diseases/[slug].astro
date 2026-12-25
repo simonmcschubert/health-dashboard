@@ -58,7 +58,7 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
     </ol>
   </nav>
 
-  <header class="pt-6 pb-2">
+  <header class="pt-6 pb-2 wrap-anywhere">
     <div class="flex flex-wrap items-center gap-2">
       <StatusBadge disease={disease} />
       {disease.rare && <Badge title="Listed as a rare disease in Mondo">Rare disease</Badge>}
@@ -95,7 +95,7 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
       value={figure(f.trials)}
       hint={trialsHint(disease)}
     />
-    <StatCard label="In phase 3" value={figure(f.byPhase?.[3] ?? null)} hint="the last step before approval" />
+    <StatCard label="In phase 3" value={figure(f.byPhase?.[3] ?? null)} hint="testing benefits and risks" />
     <StatCard label="Recruiting now" value={figure(trials?.recruiting ?? null)} hint="open to new participants" />
     <StatCard label="Medicines matched in EMA data" value={figure(f.medicines)} hint="grouped by active substance" />
   </section>
@@ -139,7 +139,8 @@ const ctgovSearch = `https://clinicaltrials.gov/search?cond=${encodeURIComponent
             Trials by phase
           </h2>
           <p class="mt-1 text-sm text-muted-foreground">
-            Each phase tests more people. Most new medicines need a successful phase 3 before approval.
+            Trials usually get larger as research progresses. Reaching phase 3 doesn’t guarantee approval.{' '}
+            <a class="link" href="https://www.fda.gov/patients/drug-development-process/step-3-clinical-research">How the FDA describes trial phases</a>
           </p>
           <div class="mt-5">
             <PhaseBars disease={disease} byPhase={trials.byPhase} />

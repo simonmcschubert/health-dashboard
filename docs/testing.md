@@ -44,6 +44,7 @@ Then tick the checklist in the PR template.
 | Page basics | `<html lang>`, a `<title>`, exactly one `<h1>` | Accessibility and clear pages |
 | Cookies | No response may send `Set-Cookie` | No cookies at all, including Cloudflare's bot and challenge cookies |
 | Headers | Every page has a `Content-Security-Policy` header | Production headers come from `site/public/_headers` |
+| Indexing | No `noindex` response header. With `SITE_URL` or a live URL, each crawled page must name its canonical URL | Catch launch settings that hide the site or reference the wrong host |
 | 404 | Unknown URLs return status 404 with the site's 404 page | Matches Cloudflare's behaviour |
 
 ## Data during development

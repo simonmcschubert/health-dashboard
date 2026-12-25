@@ -14,7 +14,8 @@ const { generatedAt, sample } = loadDataset();
         <Logo class="size-6" />
         {SITE.name}
       </a>
-      <p class="mt-3 max-w-sm text-pretty text-muted-foreground">
+      <p class="mt-3">Public beta · Published by {SITE.publisher}</p>
+      <p class="mt-2 max-w-sm text-pretty text-muted-foreground">
         Built from open data{sample ? ' (sample data)' : `, last updated ${date(generatedAt)}`}. No cookies, no tracking,
         no ads.
       </p>
@@ -27,6 +28,8 @@ const { generatedAt, sample } = loadDataset();
         <li><a class="hover:text-foreground" href="/burden/">Healthy years lost in Germany</a></li>
         <li><a class="hover:text-foreground" href="/new-medicines/">New medicines in the EU</a></li>
         <li><a class="hover:text-foreground" href="/about/">About the data</a></li>
+        <li><a class="hover:text-foreground" href="/about/#corrections">Report an error</a></li>
+        <li><a class="hover:text-foreground" href="/about/#privacy">Privacy</a></li>
       </ul>
     </div>
     <div>
