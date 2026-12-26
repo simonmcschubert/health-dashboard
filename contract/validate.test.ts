@@ -38,7 +38,8 @@ const noTrials = {
   sponsors: [],
   list: [],
 };
-const medicines = [{ substance: 'x', names: ['X'], firstAuthorised: '2020-01-01', orphan: false, advancedTherapy: false, url: 'https://ema.europa.eu/x' }];
+const emaUrl = 'https://www.ema.europa.eu/en/medicines/human/EPAR/x';
+const medicines = [{ substance: 'x', names: ['X'], firstAuthorised: '2020-01-01', orphan: false, advancedTherapy: false, url: emaUrl }];
 
 /** A pipeline-style disease: every figure known. */
 const disease = (overrides: Record<string, unknown> = {}) => ({
@@ -169,8 +170,49 @@ test('requires a valid burden ranking only in pipeline data', () => {
 
 test('every disease and curated entry needs a source', () => {
   assert.match(validateDataset(dataset({ diseases: [disease({ sources: [] })] })).join(), /at least one source/);
-  const curated = { treatment: 't', prevention: 'p', sources: [{ label: 'x', url: 'http://a' }] };
-  assert.match(validateDataset(dataset({ diseases: [disease({ curated })] })).join(), /https URL/);
+  for (const url of ['http://a', 'https://', 'https://user@other.example/', 'https://bad host/']) {
+    const curated = { treatment: 't', prevention: 'p', sources: [{ label: 'x', url }] };
+    assert.match(validateDataset(dataset({ diseases: [disease({ curated })] })).join(), /https URL/);
+  }
+});
+
+test('medicine links in the dataset must lead to the EMA', () => {
+  const check = (url: string) => {
+    const page = disease({
+      medicines: [{ ...medicines[0], url }],
+      timeline: [{ kind: 'approval', date: '2026-01-01', firstSeen: '2026-11-07', title: 'X', product: 'EMEA/H/C/1', url }],
+    });
+    const approval = {
+      name: 'X', substance: 'x', date: '2026-01-01', newSubstance: true, orphan: false,
+      advancedTherapy: false, conditional: false, areas: [], diseases: [], url,
+    };
+    return validateDataset(dataset({ diseases: [page], recentApprovals: [approval] }));
+  };
+  assert.deepEqual(check(emaUrl), []);
+  for (const url of ['https://www.ema.europa.eu.example/', 'https://www.ema.europa.eu@other.example/', 'https://www.ema.europa.eu:8443/']) {
+    assert.match(check(url).join(), /medicine.*EMA URL.*timeline.*recentApprovals.*EMA URL/);
+  }
+});
+
+test('a separate orphan designation source must also link to the EMA', () => {
+  const check = (url: string) => {
+    const medicine = { ...medicines[0], orphan: true, orphanSource: { label: 'Y', url } };
+    return validateDataset(dataset({ diseases: [disease({ medicines: [medicine] })] }));
+  };
+  assert.deepEqual(check(emaUrl), []);
+  assert.match(check('https://other.example/').join(), /medicine.*EMA URL/);
+});
+
+test('related examples must link to their respective registries', () => {
+  const parent = { slug: 'parent', name: 'Parent' };
+  const examples = (url: string) => ({ count: 1, examples: [{ label: 'X', url }] });
+  const check = (ema: string, registry: string) => {
+    const broader = [{ ...parent, relatedMedicines: examples(ema), relatedTrials: examples(registry) }];
+    return validateDataset(dataset({ diseases: [disease(parent), disease({ broader })] }));
+  };
+  const trial = 'https://clinicaltrials.gov/study/NCT01234567';
+  assert.deepEqual(check(emaUrl, trial), []);
+  assert.match(check(trial, emaUrl).join(), /relatedMedicines.*EMA.*relatedTrials.*ClinicalTrials/);
 });
 
 test('each assessment needs text or an explicit gap in the reviewed evidence', () => {
@@ -231,7 +273,7 @@ test('links must lead to a disease that has a page', () => {
     orphan: false,
     advancedTherapy: false,
     conditional: false,
-    url: 'https://ema.europa.eu/x',
+    url: emaUrl,
     areas: ['Area'],
     diseases: [{ slug: 'missing', name: 'Missing' }],
   };
@@ -244,7 +286,7 @@ test('the page count in the totals matches the diseases', () => {
 
 test('related evidence needs a count and linked examples and cannot appear in the sample', () => {
   const parent = { slug: 'parent', name: 'Parent' };
-  const examples = [{ label: 'X', url: 'https://ema.europa.eu/x' }];
+  const examples = [{ label: 'X', url: emaUrl }];
   const related = { ...parent, relatedMedicines: { count: 0, examples }, relatedTrials: { count: 1, examples: [] } };
   const errors = validateDataset(dataset({ diseases: [disease(parent), disease({ broader: [related] })] })).join();
   assert.match(errors, /relatedMedicines needs a positive count/);

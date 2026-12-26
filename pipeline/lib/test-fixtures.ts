@@ -79,7 +79,7 @@ export const EMA = {
       medicine_url: 'https://www.ema.europa.eu/en/medicines/human/EPAR/epclusa',
     },
     { category: 'Veterinary', medicine_status: 'Authorised', name_of_medicine: 'Vet', marketing_authorisation_date: '01/01/2020', medicine_url: 'https://x' },
-    { category: 'Human', medicine_status: 'Withdrawn', name_of_medicine: 'Old', marketing_authorisation_date: '01/01/2010', medicine_url: 'https://x' },
+    { category: 'Human', medicine_status: 'Withdrawn', name_of_medicine: 'Old', marketing_authorisation_date: '01/01/2010', medicine_url: 'https://www.ema.europa.eu/old' },
     { category: 'Human', medicine_status: 'Authorised', name_of_medicine: 'No date', marketing_authorisation_date: '', medicine_url: 'https://x' },
   ],
 };

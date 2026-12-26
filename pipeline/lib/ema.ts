@@ -1,6 +1,7 @@
 // Parses the European Medicines Agency's medicines data (JSON report).
 // https://www.ema.europa.eu/en/about-us/about-website/download-website-data-json-data-format
 import { emaDate } from './text.ts';
+import { isEmaUrl } from '../../contract/urls.ts';
 
 export interface Medicine {
   name: string;
@@ -38,7 +39,9 @@ export function parseEma(json: unknown): Medicine[] {
     if (row.category !== 'Human') continue;
     const authorisedOn = emaDate(row.marketing_authorisation_date ?? '');
     const url = row.medicine_url?.trim() ?? '';
-    if (!authorisedOn || !url.startsWith('https://')) continue;
+    if (!authorisedOn || !url) continue;
+    // Dropping a record with an unexpected destination would also change the counts.
+    if (!isEmaUrl(url)) throw new Error('Unexpected EMA medicine URL');
     medicines.push({
       name: (row.name_of_medicine ?? '').trim(),
       product: (row.ema_product_number ?? '').trim(),
