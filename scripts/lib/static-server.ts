@@ -2,7 +2,14 @@
 // directory-style URLs, trailing-slash redirects, 404.html, and _headers rules.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, relative, sep } from 'node:path';
+
+/** Both preview redirects and the smoke crawl must stay on the site, even after URL normalization. */
+export function siteUrl(path: string, base: URL): URL | null {
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null;
+  const url = URL.parse(path, base);
+  return url && url.origin === base.origin && !url.pathname.startsWith('//') ? url : null;
+}
 
 export interface HeaderRule {
   pattern: string;
@@ -49,7 +56,7 @@ export type Resolved =
   | { kind: 'redirect'; location: string }
   | { kind: 'notfound' };
 
-const HIDDEN = new Set(['/_headers', '/_redirects']);
+const HIDDEN = new Set(['_headers', '_redirects']);
 
 export function resolvePath(root: string, pathname: string): Resolved {
   let decoded: string;
@@ -58,9 +65,11 @@ export function resolvePath(root: string, pathname: string): Resolved {
   } catch {
     return { kind: 'notfound' };
   }
-  if (HIDDEN.has(decoded)) return { kind: 'notfound' };
+  if (decoded.includes('\0') || decoded.includes('\\') || decoded.startsWith('//')) return { kind: 'notfound' };
   const target = normalize(join(root, decoded));
   if (target !== root && !target.startsWith(root + sep)) return { kind: 'notfound' };
+  // Encoded separators and dot segments can alias a hidden configuration file.
+  if (HIDDEN.has(relative(root, target))) return { kind: 'notfound' };
 
   const isFile = (p: string) => existsSync(p) && statSync(p).isFile();
   if (decoded.endsWith('/')) {
@@ -96,13 +105,19 @@ export function startServer(options: { root: string; port?: number; host?: strin
   const headersFile = join(root, '_headers');
   const rules = existsSync(headersFile) ? parseHeaders(readFileSync(headersFile, 'utf8')) : [];
   const host = options.host ?? '127.0.0.1';
+  const base = new URL('http://localhost');
 
   const server = createServer((req, res) => {
-    const { pathname } = new URL(req.url ?? '/', 'http://localhost');
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { allow: 'GET, HEAD' }).end();
       return;
     }
+    const url = siteUrl(req.url ?? '/', base);
+    if (!url) {
+      res.writeHead(400).end();
+      return;
+    }
+    const { pathname } = url;
     const resolved = resolvePath(root, pathname);
     const headers = headersFor(rules, pathname);
 

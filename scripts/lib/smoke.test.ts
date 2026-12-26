@@ -34,6 +34,18 @@ async function smoke(change?: (path: string, response: ServerResponse) => string
   }
 }
 
+test('the published policy restricts scripts, policies and framing', () => {
+  const headers = headersFor(rules, '/');
+  const directives = headers['content-security-policy'].split(';').map((part) => part.trim());
+  // Require a single instance of each rule so a duplicate cannot mask a weaker one.
+  for (const rule of ["script-src 'self'", "frame-ancestors 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"]) {
+    const name = rule.split(' ')[0];
+    assert.deepEqual(directives.filter((d) => d.split(/\s/)[0].toLowerCase() === name), [rule]);
+  }
+  assert.equal(headers['referrer-policy'], 'no-referrer');
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+});
+
 test('smoke stays on the supplied origin and accepts reordered security directives', async () => {
   const { stdout } = await smoke((path, response) => {
     const csp = String(response.getHeader('Content-Security-Policy'));

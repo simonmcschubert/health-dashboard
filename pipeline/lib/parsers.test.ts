@@ -38,6 +38,12 @@ test('parses MeSH headings and entry terms', () => {
   ]);
 });
 
+test('rejects unexpected EMA link destinations without silently changing medicine counts', () => {
+  const report = (medicine_url: string) => ({ meta: { total_records: 2 }, data: [EMA.data[0], { ...EMA.data[0], medicine_url }] });
+  assert.equal(parseEma(report('')).length, 1);
+  assert.throws(() => parseEma(report('https://other.example/medicine')), /EMA medicine URL/);
+});
+
 test('parses human medicines that ever held an EU authorisation, marking the current ones', () => {
   const medicines = parseEma(EMA);
   assert.equal(medicines.length, 2); // veterinary and undated rows are skipped

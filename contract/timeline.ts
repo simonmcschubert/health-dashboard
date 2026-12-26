@@ -1,4 +1,5 @@
 import type { TimelineEvent } from './types.ts';
+import { isEmaUrl } from './urls.ts';
 
 export function minusDays(iso: string, days: number): string {
   const date = new Date(`${iso}T00:00:00Z`);
@@ -24,7 +25,7 @@ export function validEvent(event: any, today: string): event is TimelineEvent {
   if (!validDate(event.firstSeen) || event.firstSeen > today) return false;
   if (typeof event.title !== 'string' || !event.title.trim()) return false;
   if (event.kind === 'approval') {
-    return /^EMEA\/H\/C\/\d+$/.test(event.product) && /^https:\/\/www\.ema\.europa\.eu\//.test(event.url);
+    return /^EMEA\/H\/C\/\d+$/.test(event.product) && isEmaUrl(event.url);
   }
   return ['registration', 'start', 'results'].includes(event.kind) && /^NCT\d{8}$/.test(event.nct);
 }

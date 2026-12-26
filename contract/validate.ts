@@ -5,6 +5,7 @@
 // figure that is not known stays null instead of being invented.
 import { eventKey, minusDays, validDate, validEvent } from './timeline.ts';
 import type { Dataset, SponsorKind, TrialRef } from './types.ts';
+import { isEmaUrl, sourceUrl } from './urls.ts';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,7 +20,6 @@ type Json = Record<string, any>;
 type Fail = (message: string) => void;
 
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isHttps = (value: unknown) => typeof value === 'string' && value.startsWith('https://');
 const isText = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 const isBool = (value: unknown) => typeof value === 'boolean';
@@ -30,7 +30,10 @@ function checkSources(sources: unknown, fail: Fail, what: string) {
   if (!Array.isArray(sources) || sources.length === 0) return fail(`${what} needs at least one source`);
   for (const s of sources) {
     if (!isText(s?.label)) fail(`every ${what} source needs a label`);
-    if (!isHttps(s?.url)) fail(`every ${what} source needs an https URL`);
+    const url = sourceUrl(s?.url);
+    if (!url) fail(`every ${what} source needs an https URL`);
+    else if (what === 'relatedMedicines' && !isEmaUrl(s.url)) fail('relatedMedicines needs EMA links');
+    else if (what === 'relatedTrials' && url.origin !== 'https://clinicaltrials.gov') fail('relatedTrials needs ClinicalTrials.gov links');
   }
 }
 
@@ -83,11 +86,11 @@ function checkMedicines(medicines: unknown, fail: Fail) {
       m.names.length === 0 ||
       !ISO_DATE.test(m?.firstAuthorised ?? '') ||
       !isBool(m?.orphan) ||
-      (m.orphanSource !== undefined && (!m.orphan || !isText(m.orphanSource?.label) || !isHttps(m.orphanSource?.url))) ||
+      (m.orphanSource !== undefined && (!m.orphan || !isText(m.orphanSource?.label) || !isEmaUrl(m.orphanSource?.url))) ||
       !isBool(m?.advancedTherapy) ||
-      !isHttps(m?.url)
+      !isEmaUrl(m?.url)
     ) {
-      fail('every medicine needs a substance, brand names, an ISO authorisation date, its flags and an https URL');
+      fail('every medicine needs a substance, brand names, an ISO authorisation date, its flags and an EMA URL');
     }
   }
 }
@@ -262,7 +265,7 @@ export function validateDataset(data: unknown): string[] {
     else {
       recentApprovals.forEach((a: Json, i: number) => {
         const fail: Fail = (message) => errors.push(`recentApprovals[${i}]: ${message}`);
-        if (!isText(a?.name) || !ISO_DATE.test(a?.date ?? '') || !isHttps(a?.url)) fail('needs a name, an ISO date and an https URL');
+        if (!isText(a?.name) || !ISO_DATE.test(a?.date ?? '') || !isEmaUrl(a?.url)) fail('needs a name, an ISO date and an EMA URL');
         if (typeof a?.substance !== 'string' || !isTextList(a?.areas)) fail('needs a substance and a list of areas');
         if (!['newSubstance', 'orphan', 'advancedTherapy', 'conditional'].every((k) => isBool(a?.[k]))) fail('needs all four flags');
         checkLinks(a?.diseases, pages, fail, 'approval');

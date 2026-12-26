@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchTrials, normalizeStudy, parseTrialCache, timelineStudy, type Trial } from './lib/ctgov.ts';
+import { fetchBytes } from './lib/download.ts';
 import { parseEma } from './lib/ema.ts';
 import { parseFda, readFdaExport } from './lib/fda.ts';
 import { readHistory, writeHistory } from './lib/history.ts';
@@ -22,7 +23,11 @@ const HISTORY = 'data/history.jsonl';
 const MESH_YEAR = '2025';
 
 const SOURCES = {
-  mondo: { file: 'mondo.obo', url: 'https://purl.obolibrary.org/obo/mondo.obo' },
+  mondo: {
+    file: 'mondo.obo',
+    url: 'https://purl.obolibrary.org/obo/mondo.obo',
+    redirectOrigins: ['https://github.com', 'https://release-assets.githubusercontent.com'],
+  },
   mesh: { file: `mesh-d${MESH_YEAR}.bin`, url: `https://nlmpubs.nlm.nih.gov/projects/mesh/${MESH_YEAR}/asciimesh/d${MESH_YEAR}.bin` },
   fda: { file: 'drugsfda.json.zip', url: 'https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip' },
   ema: { file: 'ema-medicines.json', url: 'https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json' },
@@ -43,14 +48,8 @@ function args(argv: string[]) {
 
 const log = (message: string) => console.log(`[pipeline] ${message}`);
 
-async function download(url: string, path: string) {
-  const response = await fetch(url, {
-    headers: { 'user-agent': 'health-dashboard (open data pipeline)' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(300_000),
-  });
-  if (!response.ok) throw new Error(`Download failed (HTTP ${response.status}): ${url}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
+async function download({ url, redirectOrigins }: { url: string; redirectOrigins?: string[] }, path: string) {
+  const bytes = await fetchBytes(url, { maxBytes: 128 * 1024 * 1024, timeoutMs: 300_000, redirectOrigins });
   if (bytes.length < 1000) throw new Error(`Download looks empty (${bytes.length} bytes): ${url}`);
   writeFileSync(path, bytes);
   log(`downloaded ${url} (${(bytes.length / 1e6).toFixed(1)} MB)`);
@@ -72,7 +71,7 @@ async function build(stage: (path: string) => string) {
   log(previous ? `using timeline snapshot from ${previous.asOf}` : 'starting a timeline baseline');
 
   if (!offline) {
-    for (const source of Object.values(SOURCES)) await download(source.url, rawPath(source.file));
+    for (const source of Object.values(SOURCES)) await download(source, rawPath(source.file));
     // Overlap by a week to cover registry refresh delays. Updates include
     // older completed studies even when their first posting is out of range.
     const updatedSince = previous && minusDays(previous.asOf, 7);
