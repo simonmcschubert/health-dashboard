@@ -1,6 +1,7 @@
 // Fetches interventional drug trials from the ClinicalTrials.gov API (v2).
 // https://clinicaltrials.gov/data-api/api
 import type { Phase, SponsorKind, TrialRef } from '../../contract/types.ts';
+import { DownloadPolicyError, fetchBytes } from './download.ts';
 
 const API = 'https://clinicaltrials.gov/api/v2/studies';
 
@@ -163,16 +164,13 @@ export function parseTrialCache(json: unknown): CachedTrials {
   return cache;
 }
 
-async function getJson(url: string, attempts = 4): Promise<Json> {
+async function getJson(url: string, attempts = 4) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(url, {
-        headers: { accept: 'application/json', 'user-agent': 'health-dashboard (open data pipeline)' },
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return (await response.json()) as Json;
+      const bytes = await fetchBytes(url, { accept: 'application/json', maxBytes: 8 * 1024 * 1024, timeoutMs: 60_000 });
+      return { data: JSON.parse(bytes.toString('utf8')) as Json, size: bytes.length };
     } catch (error) {
+      if (error instanceof DownloadPolicyError) throw error;
       if (attempt >= attempts) throw new Error(`ClinicalTrials.gov request failed: ${(error as Error).message}`);
       await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
     }
@@ -183,9 +181,15 @@ async function fetchPages(log: (message: string) => void, postedSince?: string, 
   const studies: Json[] = [];
   const ids = new Set<string>();
   const tokens = new Set<string>();
+  let totalBytes = 0;
   let token: string | undefined;
   do {
-    const page = await getJson(studiesUrl(token, postedSince, updatedSince));
+    if (tokens.size >= 200) throw new Error('Too many ClinicalTrials.gov pages');
+    const { data: page, size } = await getJson(studiesUrl(token, postedSince, updatedSince));
+    totalBytes += size;
+    // Bound the complete query too, even if a broken feed keeps returning new tokens.
+    if (totalBytes > 128 * 1024 * 1024) throw new Error('ClinicalTrials.gov query exceeded its limit');
+    if (page.studies?.length > 1000) throw new Error('Invalid ClinicalTrials.gov page size');
     checkStudies(page.studies, ids);
     studies.push(...page.studies);
     token = page.nextPageToken;
@@ -200,7 +204,7 @@ async function fetchPages(log: (message: string) => void, postedSince?: string, 
 }
 
 export async function fetchTrials(since: string, updatedSince: string | undefined, log: (message: string) => void): Promise<FetchedTrials> {
-  const version = await getJson('https://clinicaltrials.gov/api/v2/version');
+  const { data: version } = await getJson('https://clinicaltrials.gov/api/v2/version');
   const studies = await fetchPages(log);
   const postings = await fetchPages(log, since, updatedSince);
   return { dataTimestamp: version.dataTimestamp ?? null, studies, postings };
