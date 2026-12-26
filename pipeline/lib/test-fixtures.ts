@@ -61,7 +61,7 @@ UI = D016553
 `;
 
 export const EMA = {
-  meta: { timestamp: '2026-11-07T18:01:38Z' },
+  meta: { timestamp: '2026-11-07T18:01:38Z', total_records: 4 },
   data: [
     {
       category: 'Human',

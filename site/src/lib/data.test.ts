@@ -92,9 +92,13 @@ test('refuses pipeline output without its search file instead of mixing in sampl
   assert.throws(() => openSiteData(root({ 'dataset.json': dataset })), /search\.json is missing/);
 });
 
+test('refuses a leftover search index when its dataset is missing', () => {
+  assert.throws(() => openSiteData(root({ 'search.json': search })), /dataset\.json is missing/);
+});
+
 test('stops the build on invalid data, naming the file and the problem', () => {
   const broken = { ...dataset, diseases: [{ ...dataset.diseases[0], trials: null }] };
   assert.throws(() => openSiteData(root({ 'dataset.json': broken, 'search.json': search })), /dataset\.json is invalid:\n- .*trials must be known/);
-  const ghost = [...search, ['Ghost', 'ghost', 0, [], null]];
+  const ghost = [search[0], ['Ghost', 'ghost', 0, [], null]];
   assert.throws(() => openSiteData(root({ 'dataset.json': dataset, 'search.json': ghost })), /search\.json is invalid:\n- .*"ghost" has no page/);
 });

@@ -29,8 +29,10 @@ const yes = (value: string | undefined) => value?.trim().toLowerCase() === 'yes'
  * earlier ones are kept only to tell whether an active substance is new.
  */
 export function parseEma(json: unknown): Medicine[] {
-  const rows = (json as { data?: Row[] })?.data;
+  const report = json as { data?: Row[]; meta?: { total_records?: number } };
+  const rows = report?.data;
   if (!Array.isArray(rows)) throw new Error('EMA medicines report has no "data" array');
+  if (!rows.length || rows.length !== report.meta?.total_records) throw new Error('Incomplete EMA medicines report');
   const medicines: Medicine[] = [];
   for (const row of rows) {
     if (row.category !== 'Human') continue;
@@ -55,5 +57,6 @@ export function parseEma(json: unknown): Medicine[] {
       authorised: row.medicine_status === 'Authorised',
     });
   }
+  if (!medicines.some((m) => m.authorised)) throw new Error('EMA report has no authorised human medicines');
   return medicines;
 }

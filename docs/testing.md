@@ -43,13 +43,16 @@ Then tick the checklist in the PR template.
 | Third parties | No scripts, styles, images or frames from other domains. Outbound links are fine | Privacy: no requests to other domains |
 | Page basics | `<html lang>`, a `<title>`, exactly one `<h1>` | Accessibility and clear pages |
 | Cookies | No response may send `Set-Cookie` | No cookies at all, including Cloudflare's bot and challenge cookies |
-| Headers | Every page has a `Content-Security-Policy` header | Production headers come from `site/public/_headers` |
+| Headers | Every page, including the 404, matches the five security headers in `site/public/_headers` | Catch missing or changed policies on the deployed site |
+| Search | The crawler requests `/search-index.json` even though only JavaScript loads it. It must return a non-empty JSON array with the JSON content type and no cookies | Catch a missing index or an HTML error page served with status 200 |
 | Indexing | No `noindex` response header. With `SITE_URL` or a live URL, each crawled page must name its canonical URL | Catch launch settings that hide the site or reference the wrong host |
 | 404 | Unknown URLs return status 404 with the site's 404 page | Matches Cloudflare's behaviour |
 
 ## Data during development
 
-`npm run pipeline` downloads the sources and writes `data/site/dataset.json` and `data/site/search.json` (about a minute). The site reads them when present.
+`npm run pipeline` downloads the sources and writes `data/site/dataset.json` and `data/site/search.json` (about a minute). The site requires both files if either exists. The search index must cover the human disease count and agree with the name and status of each disease page.
+
+The pipeline stages the downloads and generated files under `data/` until validation passes. A download or validation failure leaves the last successful files available for `--offline`. If a file replacement fails, the pipeline uses local hard links to restore the previous files. Replacements are atomic per file. After a sudden shutdown during replacement, rerun the pipeline online before building.
 
 Without pipeline output the site uses `site/src/fixtures/dataset.sample.json`. The sample holds only sourced statements. Its trial and medicine figures stay `null`, which means "not known", so the site shows dashes instead of claims. `contract/validate.ts` enforces this. The pipeline runs it before writing its output, and the site runs it on whatever it loads, so invalid data stops the build.
 
@@ -57,7 +60,7 @@ For changes to the pipeline or to how the site shows data, also run the checks o
 
 ```sh
 npm run pipeline -- --offline   # or without --offline for fresh sources
-npm run build && npm run check:dist && SMOKE_MAX_PAGES=500 npm run smoke
+npm run build && npm run check:dist && SMOKE_MAX_PAGES=20000 npm run smoke
 ```
 
-CI's `verify` job runs on the sample. The `Data and deploy` workflow runs the full pipeline on PRs that touch data or site code, and every day on `main`.
+CI's `verify` job runs on the sample. The `Data and deploy` workflow runs the full pipeline on PRs that touch data or site code, and every day on `main`. It crawls local links up to the free plan's 20,000-file limit. The live check stays limited to 100 pages.

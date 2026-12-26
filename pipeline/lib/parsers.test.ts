@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeStudy, phaseLabel, sponsorKind, studiesUrl, timelineStudy } from './ctgov.ts';
+import { fetchTrials, normalizeStudy, parseTrialCache, phaseLabel, sponsorKind, studiesUrl, timelineStudy } from './ctgov.ts';
 import { parseEma } from './ema.ts';
 import { parseMeshAscii } from './mesh.ts';
 import { humanDiseases, parseObo } from './mondo.ts';
@@ -63,6 +63,59 @@ test('parses human medicines that ever held an EU authorisation, marking the cur
     authorised: true,
   });
   assert.throws(() => parseEma({}), /no "data" array/);
+});
+
+test('rejects incomplete EMA reports before filtering out non-human and undated records', () => {
+  assert.throws(() => parseEma({ ...EMA, data: EMA.data.slice(0, 2) }), /incomplete/i);
+  assert.throws(() => parseEma({ data: EMA.data }), /incomplete/i);
+  assert.throws(() => parseEma({ data: [], meta: { total_records: 0 } }), /incomplete/i);
+  assert.throws(() => parseEma({ data: EMA.data.slice(1), meta: { total_records: 3 } }), /no authorised human/i);
+});
+
+test('stops a ClinicalTrials.gov page token cycle even when the pages contain different studies', async (t) => {
+  const pages = [
+    { dataTimestamp: null },
+    { studies: [study()], nextPageToken: 'next' },
+    { studies: [study({ identificationModule: { nctId: 'NCT00000002' } })], nextPageToken: 'next' },
+  ];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(pages.shift() ?? { studies: [study()] }));
+  await assert.rejects(fetchTrials('2026-01-01', undefined, () => {}), /repeated.*page token/i);
+  assert.equal(fetch.mock.callCount(), 3); // Version and two pages.
+});
+
+test('rejects a repeated study across ClinicalTrials.gov pages with different tokens', async (t) => {
+  const pages = [{ dataTimestamp: null }, { studies: [study()], nextPageToken: 'next' }, { studies: [study()] }];
+  t.mock.method(globalThis, 'fetch', async () => Response.json(pages.shift() ?? { studies: [study()] }));
+  await assert.rejects(fetchTrials('2026-01-01', undefined, () => {}), /duplicate.*NCT01234567/i);
+});
+
+test('rejects a posting without a study ID before caching the download', async (t) => {
+  const pages = [{ dataTimestamp: null }, { studies: [study()] }, { studies: [study({ identificationModule: {} })] }];
+  t.mock.method(globalThis, 'fetch', async () => Response.json(pages.shift()));
+  await assert.rejects(fetchTrials('2026-01-01', undefined, () => {}), /study ID/i);
+});
+
+test('active and posting queries can share study IDs and tokens', async (t) => {
+  const pages = [
+    { studies: [study()], nextPageToken: 'next' },
+    { studies: [study({ identificationModule: { nctId: 'NCT00000002' } })] },
+  ];
+  const responses = [{ dataTimestamp: null }, ...pages, ...pages];
+  t.mock.method(globalThis, 'fetch', async () => Response.json(responses.shift()));
+  const fetched = await fetchTrials('2026-01-01', undefined, () => {});
+  assert.equal(fetched.studies.length, 2);
+  assert.deepEqual(fetched.studies, fetched.postings);
+  assert.deepEqual(parseTrialCache(fetched), fetched);
+});
+
+test('checks both cached queries and still accepts older caches without postings', () => {
+  const old = { dataTimestamp: null, studies: [study()] };
+  assert.deepEqual(parseTrialCache(old), old);
+  for (const key of ['studies', 'postings']) {
+    assert.throws(() => parseTrialCache({ ...old, [key]: [] }), /empty/i);
+    assert.throws(() => parseTrialCache({ ...old, [key]: [study(), study()] }), /duplicate/i);
+    assert.throws(() => parseTrialCache({ ...old, [key]: [study({ identificationModule: {} })] }), /study ID/i);
+  }
 });
 
 test('normalises a ClinicalTrials.gov study', () => {

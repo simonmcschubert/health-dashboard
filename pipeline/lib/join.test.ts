@@ -272,6 +272,7 @@ test('a later snapshot keeps earlier events, adds posted results and never infer
 test('an unreadable or newer snapshot must not silently become a new baseline', () => {
   const text = writeHistory(run().history);
   assert.throws(() => readHistory(text.split('\n')[0], '2026-11-07'), /Invalid timeline snapshot/);
+  assert.throws(() => readHistory(text.replace('"versions":', '"missing":'), '2026-11-07'), /Invalid timeline snapshot/);
   assert.throws(() => readHistory(text, '2026-11-06'), /newer/);
   assert.throws(() => readHistory(text.replace('2016-07-06', '2016-02-30'), '2026-11-07'), /Invalid or duplicate/);
 });

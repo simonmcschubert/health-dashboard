@@ -2,6 +2,7 @@
 // workflow keeps previous versions in Git when a registry corrects a record.
 import type { Dataset, TimelineEvent } from '../../contract/types.ts';
 import { eventKey, validDate, validEvent } from '../../contract/timeline.ts';
+import { validSourceVersions } from '../../contract/validate.ts';
 import type { TimelineStudy } from './ctgov.ts';
 import type { Medicine } from './ema.ts';
 import type { DiseaseMatcher } from './match.ts';
@@ -23,7 +24,7 @@ export interface History {
 export function readHistory(text: string, today: string): History {
   const [header, ...lines] = text.trimEnd().split('\n');
   const { version, asOf, versions, count } = JSON.parse(header);
-  if (version !== 1 || !validDate(asOf) || asOf > today || count !== lines.length || !count) {
+  if (version !== 1 || !validDate(asOf) || asOf > today || !validSourceVersions(versions) || count !== lines.length || !count) {
     throw new Error('Invalid timeline snapshot or snapshot newer than --today');
   }
   const seen = new Set<string>();
