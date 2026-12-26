@@ -4,7 +4,7 @@
 //   node scripts/smoke.ts                 serve site/dist locally (with _headers) and crawl it
 //   node scripts/smoke.ts https://...     crawl a deployed site instead
 import { existsSync, readFileSync } from 'node:fs';
-import { headersFor, parseHeaders, startServer, type RunningServer } from './lib/static-server.ts';
+import { headersFor, parseHeaders, siteUrl, startServer, type RunningServer } from './lib/static-server.ts';
 
 const MAX_PAGES = Number(process.env.SMOKE_MAX_PAGES ?? 200);
 const MISSING_PATH = '/this-page-does-not-exist-smoke-test/';
@@ -62,8 +62,8 @@ async function main() {
   try {
     for (const path of queue) {
       if (pages >= MAX_PAGES) break;
-      const url = new URL(path, base);
-      if (url.origin !== base.origin) continue;
+      const url = siteUrl(path, base);
+      if (!url) continue;
 
       const response = await fetch(url, { redirect: 'manual' });
       const fail = (message: string) => errors.push(`${path}: ${message}`);

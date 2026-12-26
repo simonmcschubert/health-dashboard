@@ -43,7 +43,7 @@ Then tick the checklist in the PR template.
 | Third parties | No scripts, styles, images or frames from other domains. Outbound links are fine | Privacy: no requests to other domains |
 | Page basics | `<html lang>`, a `<title>`, exactly one `<h1>` | Accessibility and clear pages |
 | Cookies | No response may send `Set-Cookie` | No cookies at all, including Cloudflare's bot and challenge cookies |
-| Headers | Every page, including the 404, matches the five security headers in `site/public/_headers` | Catch missing or changed policies on the deployed site |
+| Headers | Every page, including the 404, matches the five security headers in `site/public/_headers`, including the Trusted Types policy | Catch missing or changed policies on the deployed site |
 | Search | The crawler requests `/search-index.json` even though only JavaScript loads it. It must return a non-empty JSON array with the JSON content type and no cookies | Catch a missing index or an HTML error page served with status 200 |
 | Indexing | No `noindex` response header. With `SITE_URL` or a live URL, each crawled page must name its canonical URL | Catch launch settings that hide the site or reference the wrong host |
 | 404 | Unknown URLs return status 404 with the site's 404 page | Matches Cloudflare's behaviour |

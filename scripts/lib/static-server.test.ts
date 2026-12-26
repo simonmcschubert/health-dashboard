@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { headersFor, parseHeaders, resolvePath, startServer } from './static-server.ts';
+import { headersFor, parseHeaders, resolvePath, siteUrl, startServer } from './static-server.ts';
 
 const HEADERS = `# comment
 /*
@@ -31,6 +31,14 @@ test('parses _headers rules and merges matches like Cloudflare', () => {
   assert.equal(headersFor(rules, '/_astro/a.css')['cache-control'], 'no-cache, immutable');
 });
 
+test('only site paths can become crawl targets and preview redirects', () => {
+  const base = new URL('https://dashboard.example/');
+  assert.equal(siteUrl('/diseases/als/', base)?.href, 'https://dashboard.example/diseases/als/');
+  for (const path of ['//other.example/', '/\\other.example/', '/a/..//other.example', '/\t/other.example', '//[']) {
+    assert.equal(siteUrl(path, base), null);
+  }
+});
+
 test('resolves directory URLs, redirects missing slashes, blocks traversal and config files', () => {
   const root = fixtureSite();
   try {
@@ -38,6 +46,9 @@ test('resolves directory URLs, redirects missing slashes, blocks traversal and c
     assert.deepEqual(resolvePath(root, '/diseases/als'), { kind: 'redirect', location: '/diseases/als/' });
     assert.deepEqual(resolvePath(root, '/../etc/passwd'), { kind: 'notfound' });
     assert.deepEqual(resolvePath(root, '/_headers'), { kind: 'notfound' });
+    assert.deepEqual(resolvePath(root, '/diseases%2F..%2F_headers'), { kind: 'notfound' });
+    assert.deepEqual(resolvePath(root, '/%2Fdiseases/als'), { kind: 'notfound' });
+    assert.deepEqual(resolvePath(root, '/%00%2F..%2Findex.html'), { kind: 'notfound' });
     assert.deepEqual(resolvePath(root, '/nope/'), { kind: 'notfound' });
   } finally {
     rmSync(root, { recursive: true, force: true });
