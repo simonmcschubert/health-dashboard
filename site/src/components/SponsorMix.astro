@@ -11,7 +11,7 @@ interface Props {
 const { trials, disease } = Astro.props;
 const parts = [
   { key: 'industry', label: 'Companies', value: trials.byKind.industry, fill: 'fill-industry', dot: 'bg-industry' },
-  { key: 'academic', label: 'Universities and non-profits', value: trials.byKind.academic, fill: 'fill-academic', dot: 'bg-academic' },
+  { key: 'academic', label: 'Other or unknown', value: trials.byKind.academic, fill: 'fill-academic', dot: 'bg-academic' },
   { key: 'government', label: 'Government', value: trials.byKind.government, fill: 'fill-government', dot: 'bg-government' },
 ];
 const total = Math.max(1, trials.total);

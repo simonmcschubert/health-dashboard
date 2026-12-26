@@ -129,6 +129,7 @@ test('a disease page without matches says so with zero and an empty list, not nu
   assert.equal(hcv.trials!.total, 0);
   assert.deepEqual(hcv.trials!.list, []);
   assert.deepEqual(hcv.medicines, []);
+  assert.ok(hcv.sources.some((s) => s.url === 'https://clinicaltrials.gov/'));
   assert.ok(hcv.sources.some((s) => s.url === 'https://www.ema.europa.eu/en/medicines/download-medicine-data'));
   assert.equal(hcv.curated!.treatment, curated[0].treatment);
   assert.equal(hcv.curated!.prevention, curated[0].prevention);
@@ -154,6 +155,17 @@ test('search covers every disease and points page-less ones to the nearest page'
   for (const row of search.filter((r) => r[1] === null && r[4] !== null)) {
     assert.ok(search[row[4]!][1], 'via must point to a row with a page');
   }
+});
+
+test('every synonym shown on a disease page is searchable, including long names', () => {
+  const diseases = humanDiseases(parseObo(OBO));
+  const names = ['First', 'Second', 'Third', 'A long name of a disease that exceeds fifty characters', 'Fifth'];
+  diseases.find((d) => d.id === 'MONDO:0005231')!.exactSynonyms = names;
+  const { dataset, search } = run({ diseases });
+  const page = dataset.diseases.find((d) => d.id === 'MONDO:0005231')!;
+  assert.deepEqual(page.synonyms, names);
+  const row = search.find((r) => r[1] === page.slug)!;
+  for (const synonym of names) assert.ok(row[3].includes(synonym), synonym);
 });
 
 test('common abbreviations and alternate names are search terms only', () => {
@@ -191,6 +203,30 @@ test('lists new medicines from the last 12 months only', () => {
   assert.equal(dataset.recentApprovals![0].name, 'Epclusa');
   assert.equal(dataset.recentApprovals![0].newSubstance, true);
   assert.deepEqual(dataset.recentApprovals![0].diseases.map((d) => d.slug), ['chronic-hepatitis-c-virus-infection']);
+});
+
+test('a substance first seen in a combination is only new on its first approval date', () => {
+  const [base] = parseEma(EMA);
+  const earlier = { ...base, substance: 'A monohydrate; B', authorisedOn: '2010-01-01', authorised: false };
+  for (const [substance, expected] of [['A', false], ['B;A', false], ['A;C', true], ['', false]] as const) {
+    const { dataset } = run({ today: '2016-12-01', medicines: [earlier, { ...base, substance }] });
+    assert.equal(dataset.recentApprovals![0].newSubstance, expected, substance);
+  }
+});
+
+test('one group for repeated forms of a substance, with the source of its orphan designation', () => {
+  const [base] = parseEma(EMA);
+  const first = { ...base, substance: 'X; X monohydrate' };
+  const other = {
+    ...base, name: 'Other', product: 'EMEA/H/C/000002', substance: 'X', authorisedOn: '2020-01-01',
+    orphan: true, url: 'https://www.ema.europa.eu/en/medicines/human/EPAR/other',
+  };
+  const { dataset } = run({ medicines: [first, other] });
+  const groups = dataset.diseases.find((d) => d.id === 'MONDO:0005354')!.medicines!;
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].url, first.url);
+  assert.deepEqual(groups[0].orphanSource, { label: other.name, url: other.url });
+  assert.deepEqual(validateDataset(dataset), []);
 });
 
 test('a withdrawn earlier medicine with the same substances is history, not a listing', () => {

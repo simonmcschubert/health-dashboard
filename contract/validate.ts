@@ -83,6 +83,7 @@ function checkMedicines(medicines: unknown, fail: Fail) {
       m.names.length === 0 ||
       !ISO_DATE.test(m?.firstAuthorised ?? '') ||
       !isBool(m?.orphan) ||
+      (m.orphanSource !== undefined && (!m.orphan || !isText(m.orphanSource?.label) || !isHttps(m.orphanSource?.url))) ||
       !isBool(m?.advancedTherapy) ||
       !isHttps(m?.url)
     ) {
