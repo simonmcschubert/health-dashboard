@@ -54,6 +54,8 @@ RKI (2017 extract) ┘
 
 Details, sources and limitations are on the site's About page (`site/src/pages/about.astro`).
 
+Downloads use HTTPS. Only Mondo follows redirects, through GitHub’s release service. The pipeline stops if a bulk download or a ClinicalTrials.gov query exceeds 128 MiB after HTTP decoding. Each registry query also has a limit of 200 pages of up to 8 MiB each. Medicine links must point to the European Medicines Agency. If a provider changes its hosting or export size, check the source before adjusting these limits.
+
 ## Disease timelines
 
 The first run records a baseline from all active trials, current EMA products and a second ClinicalTrials.gov query for records or results first posted in the past 365 days at **any** status. Later runs also fetch records updated since a week before the previous snapshot, so corrections to older trials are included. Both queries use the same phase, study type and intervention filters. Only actual dates qualify. The registry posting date differs from a trial start or journal publication. EMA dates apply to products and can predate approval for a particular use.
@@ -73,6 +75,8 @@ Local runs use the local snapshot. To start from the published history in a fres
 | `CLOUDFLARE_API_TOKEN` | Secret | API token from the "Edit Cloudflare Workers" template |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
 | `SITE_URL` | Variable | `https://health-dashboard.simonmcschubert.workers.dev` for canonical links, the sitemap and the post-deploy check |
+
+With both Cloudflare secrets absent, the workflow skips deployment. With only one set, it fails so an incomplete credential change is visible.
 
 Keep Bot Fight Mode and challenges off for the site: they set cookies.
 
