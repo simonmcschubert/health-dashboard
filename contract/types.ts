@@ -20,6 +20,7 @@ export interface Curated {
 
 export type Phase = 1 | 2 | 3;
 
+/** The historical "academic" key includes all other and unknown registry classes. */
 export type SponsorKind = 'industry' | 'academic' | 'government';
 
 export interface TrialRef {
@@ -61,6 +62,8 @@ export interface MedicineGroup {
   /** ISO date of the earliest EU authorisation in the group. */
   firstAuthorised: string;
   orphan: boolean;
+  /** Source when a different product in the group holds the orphan designation. */
+  orphanSource?: Source;
   advancedTherapy: boolean;
   /** EMA page of the earliest medicine in the group. */
   url: string;

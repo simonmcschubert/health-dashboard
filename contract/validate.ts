@@ -83,6 +83,7 @@ function checkMedicines(medicines: unknown, fail: Fail) {
       m.names.length === 0 ||
       !ISO_DATE.test(m?.firstAuthorised ?? '') ||
       !isBool(m?.orphan) ||
+      (m.orphanSource !== undefined && (!m.orphan || !isText(m.orphanSource?.label) || !isHttps(m.orphanSource?.url))) ||
       !isBool(m?.advancedTherapy) ||
       !isHttps(m?.url)
     ) {
@@ -171,13 +172,17 @@ function checkTimeline(events: unknown, today: string, fail: Fail) {
   }
 }
 
+export function validSourceVersions(versions: unknown): versions is Dataset['sourceVersions'] {
+  return isObject(versions) && ['mondo', 'clinicalTrials', 'ema', 'mesh'].every((k) => versions[k] === null || isText(versions[k]));
+}
+
 export function validateDataset(data: unknown): string[] {
   const errors: string[] = [];
   if (!isObject(data)) return ['dataset is not an object'];
   const { sample, diseases, generatedAt, sourceVersions, totals, recentApprovals } = data;
   if (!isBool(sample)) errors.push('"sample" must be true or false');
   if (typeof generatedAt !== 'string' || !ISO_DATE.test(generatedAt)) errors.push('"generatedAt" must be YYYY-MM-DD');
-  if (!isObject(sourceVersions) || !['mondo', 'clinicalTrials', 'ema', 'mesh'].every((k) => sourceVersions[k] === null || isText(sourceVersions[k]))) {
+  if (!validSourceVersions(sourceVersions)) {
     errors.push('"sourceVersions" needs mondo, clinicalTrials, ema and mesh, each text or null');
   }
   if (!Array.isArray(diseases) || diseases.length === 0) return [...errors, '"diseases" must be a non-empty array'];
@@ -269,12 +274,14 @@ export function validateDataset(data: unknown): string[] {
 
 /**
  * Checks search rows against the dataset they were built with. Run validateDataset first.
- * Every disease page needs a row, and every slug or `via` must lead to a page.
+ * Every human disease needs a row. Page names and statuses must match even
+ * when an old index would still point to valid URLs.
  */
 export function validateSearch(rows: unknown, dataset: Dataset): string[] {
   if (!Array.isArray(rows) || rows.length === 0) return ['search must be a non-empty array'];
   const errors: string[] = [];
-  const pages = new Set(dataset.diseases.map((d) => d.slug));
+  if (rows.length !== dataset.totals.humanDiseases) errors.push('search length must equal totals.humanDiseases');
+  const pages = new Map(dataset.diseases.map((d) => [d.slug, d]));
   const listed = new Set<string>();
   rows.forEach((row: unknown, i: number) => {
     const fail: Fail = (message) => errors.push(`search[${i}]: ${message}`);
@@ -282,8 +289,15 @@ export function validateSearch(rows: unknown, dataset: Dataset): string[] {
     const [name, slug, status, synonyms, via] = row;
     if (!isText(name)) fail('name must be text');
     if (slug !== null) {
-      if (!pages.has(slug)) fail(`slug "${slug}" has no page`);
-      else listed.add(slug);
+      const page = pages.get(slug);
+      if (!page) fail(`slug "${slug}" has no page`);
+      else {
+        if (listed.has(slug)) fail(`duplicate slug "${slug}"`);
+        listed.add(slug);
+        if (page.name !== name) fail('name does not match the page');
+        const expected = dataset.sample ? null : page.medicines?.length ? 2 : page.trials?.total ? 1 : 0;
+        if (status !== expected) fail('status does not match the page');
+      }
     }
     if (dataset.sample ? status !== null : ![0, 1, 2].includes(status)) {
       fail(dataset.sample ? 'status must be null in sample data' : 'status must be 0, 1 or 2');
@@ -294,6 +308,6 @@ export function validateSearch(rows: unknown, dataset: Dataset): string[] {
       else if (!Number.isInteger(via) || !Array.isArray(rows[via]) || rows[via][1] === null) fail('via must point to a row with a page');
     }
   });
-  for (const slug of pages) if (!listed.has(slug)) errors.push(`disease page "${slug}" has no search row`);
+  for (const slug of pages.keys()) if (!listed.has(slug)) errors.push(`disease page "${slug}" has no search row`);
   return errors;
 }

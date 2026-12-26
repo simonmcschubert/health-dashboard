@@ -32,51 +32,25 @@ const { totals } = loadDataset();
   </div>
   <ul id="search-results" role="listbox" aria-label="Diseases" class="max-h-[min(60vh,28rem)] overflow-y-auto p-2 empty:hidden"></ul>
   <p id="search-status" class="border-t px-4 py-3 text-xs text-muted-foreground" aria-live="polite">
-    Type a disease name, for example “asthma” or “breast cancer”.
+    <span id="search-message">Type a disease name, for example “asthma” or “breast cancer”.</span>
+    <a id="search-browse" class="link mt-1 block w-fit font-medium text-progress-ink" href="/diseases/" hidden>Browse all diseases</a>
   </p>
 </dialog>
 
 <script>
   import type { SearchRow as Row } from '../../../contract/types.ts';
   import { diseaseUrl, searchStatusLabel } from '../lib/disease';
+  import { createSearchIndex, norm, type SearchIndex } from '../lib/search';
 
   const dialog = document.getElementById('search-dialog') as HTMLDialogElement;
   const input = document.getElementById('search-input') as HTMLInputElement;
   const list = document.getElementById('search-results') as HTMLUListElement;
-  const status = document.getElementById('search-status') as HTMLParagraphElement;
-
-  let rows: Row[] = [];
-  let names: string[] = [];
-  let synonyms: string[][] = [];
-  let loading: Promise<void> | null = null;
+  const status = document.getElementById('search-message')!;
+  const browse = document.getElementById('search-browse')!;
+  const search = createSearchIndex();
   let active = -1;
 
-  const norm = (s: string) =>
-    s
-      .normalize('NFKD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[’']/g, '')
-      .toLowerCase();
-
-  function load(): Promise<void> {
-    loading ??= fetch('/search-index.json')
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<Row[]>;
-      })
-      .then((data) => {
-        rows = data;
-        names = data.map((r) => norm(r[0]));
-        synonyms = data.map((r) => r[3].map(norm));
-      })
-      .catch((error) => {
-        loading = null;
-        throw error;
-      });
-    return loading;
-  }
-
-  function score(i: number, q: string, words: string[]): number {
+  function score({ rows, names, synonyms }: SearchIndex, i: number, q: string, words: string[]): number {
     const name = names[i];
     let s = 0;
     if (name === q) s = 1000;
@@ -94,7 +68,7 @@ const { totals } = loadDataset();
     return s + (row[2] ?? 0) * 40 + (row[1] ? 30 : 0) - name.length * 0.5;
   }
 
-  function option(i: number, index: number): HTMLLIElement {
+  function option(rows: Row[], i: number, index: number): HTMLLIElement {
     const [name, slug, state, , via] = rows[i];
     const target = slug ?? (via !== null ? rows[via][1] : null);
     const li = document.createElement('li');
@@ -136,11 +110,14 @@ const { totals } = loadDataset();
     list.replaceChildren();
     input.removeAttribute('aria-activedescendant');
     active = -1;
-    const q = norm(input.value.trim());
-    if (rows.length === 0) {
-      status.textContent = 'Loading the disease list…';
+    const index = search.current();
+    browse.hidden = index !== 'failed';
+    if (index === 'failed' || index === 'loading') {
+      status.textContent = index === 'failed' ? 'Search could not load. Reopen to retry.' : 'Loading the disease list…';
       return;
     }
+    const { rows } = index;
+    const q = norm(input.value.trim());
     if (q.length < 2) {
       status.textContent = 'Type at least two letters of a disease name.';
       return;
@@ -148,12 +125,12 @@ const { totals } = loadDataset();
     const words = q.split(/\s+/);
     const hits: [number, number][] = [];
     for (let i = 0; i < rows.length; i++) {
-      const s = score(i, q, words);
+      const s = score(index, i, q, words);
       if (s > 0) hits.push([s, i]);
     }
     hits.sort((a, b) => b[0] - a[0]);
     const top = hits.slice(0, 20);
-    list.append(...top.map(([, i], index) => option(i, index)));
+    list.append(...top.map(([, i], index) => option(rows, i, index)));
     status.textContent =
       hits.length === 0
         ? 'No disease found. Try another name or a broader term.'
@@ -165,11 +142,9 @@ const { totals } = loadDataset();
     if (!dialog.open) dialog.showModal();
     input.focus();
     input.select();
-    load()
-      .then(render)
-      .catch(() => {
-        status.textContent = 'Search could not load. Browse all diseases instead.';
-      });
+    const pending = search.load();
+    if (search.current() === 'loading') render();
+    pending.then(render);
   }
 
   document.querySelectorAll<HTMLElement>('[data-search-open]').forEach((el) =>

@@ -135,10 +135,32 @@ export function normalizeStudy(study: Json): Trial | null {
   };
 }
 
-export interface FetchedTrials {
+interface CachedTrials {
   dataTimestamp: string | null;
   studies: Json[];
+  postings?: Json[]; // Absent in caches from before timelines.
+}
+
+export interface FetchedTrials extends CachedTrials {
   postings: Json[];
+}
+
+// A study can appear in both queries, but only once within each query.
+function checkStudies(studies: unknown, seen = new Set<string>()): asserts studies is Json[] {
+  if (!Array.isArray(studies) || !studies.length) throw new Error('Empty ClinicalTrials.gov study list');
+  for (const study of studies) {
+    const id = study?.protocolSection?.identificationModule?.nctId;
+    if (typeof id !== 'string' || !/^NCT\d{8}$/.test(id)) throw new Error('Invalid ClinicalTrials.gov study ID');
+    if (seen.has(id)) throw new Error(`Duplicate ClinicalTrials.gov study ${id}`);
+    seen.add(id);
+  }
+}
+
+export function parseTrialCache(json: unknown): CachedTrials {
+  const cache = json as CachedTrials;
+  checkStudies(cache?.studies);
+  if (cache.postings !== undefined) checkStudies(cache.postings);
+  return cache;
 }
 
 async function getJson(url: string, attempts = 4): Promise<Json> {
@@ -159,12 +181,19 @@ async function getJson(url: string, attempts = 4): Promise<Json> {
 
 async function fetchPages(log: (message: string) => void, postedSince?: string, updatedSince?: string): Promise<Json[]> {
   const studies: Json[] = [];
+  const ids = new Set<string>();
+  const tokens = new Set<string>();
   let token: string | undefined;
   do {
     const page = await getJson(studiesUrl(token, postedSince, updatedSince));
-    if (!Array.isArray(page.studies) || !page.studies.length) throw new Error('Empty ClinicalTrials.gov page');
+    checkStudies(page.studies, ids);
     studies.push(...page.studies);
     token = page.nextPageToken;
+    if (token !== undefined) {
+      if (typeof token !== 'string' || !token) throw new Error('Invalid ClinicalTrials.gov page token');
+      if (tokens.has(token)) throw new Error('Repeated ClinicalTrials.gov page token');
+      tokens.add(token);
+    }
     log(`ClinicalTrials.gov: ${studies.length} ${postedSince ? 'recent postings or updates' : 'active studies'}`);
   } while (token);
   return studies;

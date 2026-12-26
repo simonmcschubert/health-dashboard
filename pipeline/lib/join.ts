@@ -24,7 +24,7 @@ import { createMatcher } from './match.ts';
 import { planPages } from './pages.ts';
 import type { MeshIndex } from './mesh.ts';
 import type { MondoTerm } from './mondo.ts';
-import { displayName, normalize, substanceKey } from './text.ts';
+import { displayName, normalize, substanceKey, substanceParts } from './text.ts';
 
 export interface CuratedEntry extends Curated {
   id: string;
@@ -135,11 +135,13 @@ function groupMedicines(medicines: Medicine[]): MedicineGroup[] {
   return [...groups.values()]
     .map((items) => {
       const sorted = [...items].sort((a, b) => a.authorisedOn.localeCompare(b.authorisedOn) || a.name.localeCompare(b.name));
+      const orphan = sorted.find((m) => m.orphan);
       return {
         substance: sorted[0].substance || sorted[0].name,
         names: [...new Set(sorted.map((m) => m.name))],
         firstAuthorised: sorted[0].authorisedOn,
-        orphan: sorted.some((m) => m.orphan),
+        orphan: !!orphan,
+        orphanSource: orphan && orphan !== sorted[0] ? { label: orphan.name, url: orphan.url } : undefined,
         advancedTherapy: sorted.some((m) => m.advancedTherapy),
         url: sorted[0].url,
       };
@@ -269,13 +271,11 @@ export function joinData(input: JoinInput): JoinOutput {
     const c = curatedById.get(d.id) ?? null;
     const name = displayName(d.name);
     const sources: Source[] = [{ label: `Mondo Disease Ontology: ${d.id}`, url: `https://monarchinitiative.org/${d.id}` }];
-    if (diseaseTrials) {
-      sources.push({
-        label: 'ClinicalTrials.gov, active interventional drug trials',
-        url: 'https://clinicaltrials.gov/',
-      });
-    }
-    // The EMA dataset is also the source for a count of zero matches.
+    // Both registries also source counts of zero matches.
+    sources.push({
+      label: 'ClinicalTrials.gov, active interventional drug trials',
+      url: 'https://clinicaltrials.gov/',
+    });
     sources.push({
       label: 'European Medicines Agency (EMA), EU-wide medicine approvals',
       url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
@@ -301,11 +301,13 @@ export function joinData(input: JoinInput): JoinOutput {
 
   // New medicines authorised in the EU in the last 12 months, excluding generics and biosimilars.
   const since = minusDays(today, 365);
+  // A new combination can contain only previously approved substances.
   const firstBySubstance = new Map<string, string>();
   for (const m of input.medicines) {
-    const key = substanceKey(m.substance);
-    const first = firstBySubstance.get(key);
-    if (!first || m.authorisedOn < first) firstBySubstance.set(key, m.authorisedOn);
+    for (const key of substanceParts(m.substance)) {
+      const first = firstBySubstance.get(key);
+      if (!first || m.authorisedOn < first) firstBySubstance.set(key, m.authorisedOn);
+    }
   }
   const recentApprovals: Approval[] = medicines
     .filter((m) => !m.generic && !m.biosimilar && m.authorisedOn >= since && m.authorisedOn <= today)
@@ -314,7 +316,7 @@ export function joinData(input: JoinInput): JoinOutput {
       name: m.name,
       substance: m.substance,
       date: m.authorisedOn,
-      newSubstance: firstBySubstance.get(substanceKey(m.substance)) === m.authorisedOn,
+      newSubstance: substanceParts(m.substance).some((key) => firstBySubstance.get(key) === m.authorisedOn),
       orphan: m.orphan,
       advancedTherapy: m.advancedTherapy,
       conditional: m.conditional,
@@ -328,13 +330,14 @@ export function joinData(input: JoinInput): JoinOutput {
   // Search covers every human disease. Diseases without a page point to the nearest broader one that has a page.
   const ordered = [...diseases].sort((a, b) => displayName(a.name).localeCompare(displayName(b.name)) || a.id.localeCompare(b.id));
   const rowIndex = new Map(ordered.map((d, i) => [d.id, i]));
+  const shown = new Map(pages.map((page) => [page.id, page.synonyms]));
   const search: SearchRow[] = ordered.map((d): SearchRow => {
     const status = rollMedicines.has(d.id) ? 2 : rollTrials.has(d.id) ? 1 : 0;
     const synonyms = d.exactSynonyms.filter((s) => s.length <= 50 && normalize(s) !== normalize(d.name)).slice(0, 2);
-    synonyms.push(...(SEARCH_ALIASES[d.id] ?? []));
+    const terms = new Set([...synonyms, ...(shown.get(d.id) ?? []), ...(SEARCH_ALIASES[d.id] ?? [])]);
     const slug = link(d.id)?.slug ?? null;
     const via = slug ? null : plan.nearestPage(d.id);
-    return [displayName(d.name), slug, status, synonyms, via ? rowIndex.get(via)! : null];
+    return [displayName(d.name), slug, status, [...terms], via ? rowIndex.get(via)! : null];
   });
 
   const dataset: Dataset = {

@@ -30,7 +30,9 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
           {(m.advancedTherapy || m.orphan) && (
             <div class="mt-2 flex flex-wrap gap-1.5">
               {m.advancedTherapy && <Badge variant="soft">Gene or cell therapy</Badge>}
-              {m.orphan && <Badge title="Medicine for a rare disease">Orphan medicine</Badge>}
+              {m.orphanSource ? (
+                <a class="link text-xs" href={m.orphanSource.url}>{m.orphanSource.label} is an orphan medicine</a>
+              ) : m.orphan && <Badge title="Medicine for a rare disease">Orphan medicine</Badge>}
             </div>
           )}
         </div>
@@ -46,7 +48,7 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 {
   hidden > 0 && (
     <p class="border-t pt-4 text-sm text-muted-foreground">
-      And {hidden} older active substances. Open a more specific form of this disease to see them all.
+      Showing the {medicines.length} most recently approved groups. This list omits {hidden} older {hidden === 1 ? 'group' : 'groups'}.
     </p>
   )
 }

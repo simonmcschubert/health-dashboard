@@ -24,6 +24,7 @@ export function openSiteData(root: string): SiteData {
   const datasetFile = join(root, 'data/site/dataset.json');
   const searchFile = join(root, 'data/site/search.json');
   if (!existsSync(datasetFile)) {
+    if (existsSync(searchFile)) throw new Error(`${datasetFile} is missing. Run \`npm run pipeline\` again to write both files.`);
     assertValid(validateDataset(sample), 'site/src/fixtures/dataset.sample.json');
     const dataset = sample as Dataset;
     // Sample search covers the sample diseases only. Their figures are not known, so neither is their status.

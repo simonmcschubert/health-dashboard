@@ -256,7 +256,10 @@ test('related evidence needs a count and linked examples and cannot appear in th
 });
 
 test('search rows must lead to pages and cover every page', () => {
-  const data = dataset({ diseases: [disease(), disease({ id: 'MONDO:0000002', slug: 'other' })] }) as unknown as Dataset;
+  const data = dataset({
+    totals: { humanDiseases: 3 },
+    diseases: [disease({ trials }), disease({ id: 'MONDO:0000002', name: 'Other', slug: 'other' })],
+  }) as unknown as Dataset;
   const rows: SearchRow[] = [
     ['Example', 'example-disease', 1, [], null],
     ['Narrower example', null, 0, ['Synonym'], 0],
@@ -275,6 +278,17 @@ test('search rows must lead to pages and cover every page', () => {
   assert.match(errors, /via must point to a row with a page/);
   assert.match(errors, /"ghost" has no page/);
   assert.match(errors, /"other" has no search row/);
+});
+
+test('rejects a partial search index or one that disagrees with the published pages', () => {
+  const data = dataset({ totals: { humanDiseases: 2 }, diseases: [disease({ trials, medicines })] }) as unknown as Dataset;
+  const page: SearchRow = ['Example', 'example-disease', 2, [], null];
+  const related: SearchRow = ['Narrower example', null, 0, [], 0];
+  assert.deepEqual(validateSearch([page, related], data), []);
+  assert.match(validateSearch([page], data).join(), /humanDiseases/);
+  assert.match(validateSearch([page, page], data).join(), /duplicate slug/);
+  assert.match(validateSearch([['Old name', page[1], 2, [], null], related], data).join(), /name.*page/);
+  assert.match(validateSearch([['Example', page[1], 1, [], null], related], data).join(), /status.*page/);
 });
 
 test('sample search rows have no status, because sample figures are not known', () => {

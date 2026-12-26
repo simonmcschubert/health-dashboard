@@ -51,12 +51,9 @@ export function plainText(value: string): string {
     .trim();
 }
 
-/**
- * Comparison key for an active substance or combination ("levodopa;carbidopa"):
- * components sorted, hydrate and hydrochloride forms reduced to the base substance.
- */
-export function substanceKey(value: string): string {
-  return normalize(value)
+/** A product can name a substance and its hydrate separately. Count it once. */
+export function substanceParts(value: string): string[] {
+  const parts = normalize(value)
     .split(';')
     .map((part) =>
       part
@@ -64,7 +61,11 @@ export function substanceKey(value: string): string {
         .replace(/\s+/g, ' ')
         .trim(),
     )
-    .filter(Boolean)
-    .sort()
-    .join(';');
+    .filter(Boolean);
+  return [...new Set(parts)].sort();
+}
+
+/** Group products by the full combination, independent of the order in the report. */
+export function substanceKey(value: string): string {
+  return substanceParts(value).join(';');
 }
